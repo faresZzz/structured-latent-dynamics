@@ -5037,3 +5037,21 @@ Found while implementing 29.2–29.3; none moves a threshold, a prediction or a 
    tests pass with Phase F in. The cause is not yet established. It is recorded here, before the
    re-runs of item 3, because those re-runs are exactly what will show whether 27's numbers are
    still reproduced by the current code.
+10. **Cause of item 9, established on 2026-11-26 before any Phase F training cell.** The only
+    difference between the stored canonical configuration of 27's `mlp`/`off`/seed 0 run and the
+    one the code builds today is `representation_digest`. The identity representation rebuilt
+    today differs from the stored one only in the last bits of floating-point results of its
+    least-squares readout (`W` by at most 8.8e-16, `cond`, `sensitivity`, `e_recon` by about
+    1e-17); `numpy` 2.5.1 and `torch` 2.13.0 are the locked versions, unchanged since July; numpy's
+    BLAS/LAPACK is Apple Accelerate, and macOS was updated on 2026-11-06. **Training itself is
+    reproduced bit for bit**: 27's `mlp` `off` and `on` cells at seed 0, re-trained today from
+    scratch, give identical training losses at all 8000 updates and identical predictor weights
+    (max abs difference 0.0). So item 9 moves run-directory names, not results. The pinned test is
+    left failing until the audit decides how run identity should treat last-bit drift; it is not
+    edited to pass.
+11. **Platform rule.** A rented Linux CPU machine uses a different BLAS, so bit-for-bit equality
+    with the Mac is not expected there. Every Phase F training cell of a comparison runs on the
+    same platform. Item 3's re-runs of 27 and 28 are read on that platform with this rule, written
+    now: the platform is equivalent iff `|e_H(re-run) - e_H(27 or 28)| <= 1e-3 x e_H(27 or 28)` for
+    every re-run cell; otherwise the difference is reported beside every Phase F verdict, and
+    Phase F contrasts are read only between cells trained on the same platform, which they all are.
