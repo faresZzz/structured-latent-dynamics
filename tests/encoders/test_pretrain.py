@@ -922,3 +922,40 @@ def test_pretrain_representation_refuses_offset_below_one():
             _small_dataset(), system="DampedPendulum", regime="OURegime",
             d_z=4, seed=0, epochs=1, view_offset=0,
         )
+
+
+def _interleaved_save(tmp_path, monkeypatch, temp_name):
+    """Two writers of the SAME artifact path, interleaved the way two --shard
+    processes are (PROTOCOL 29.11): the second writer runs to completion
+    between the first writer's torch.save and its os.replace."""
+    import sld.encoders.pretrain as pretrain_mod
+
+    path = tmp_path / "artifact.pt"
+    artifact = _make_small_artifact(seed=0)
+    real_save, state = pretrain_mod.torch.save, {"nested": False}
+    if temp_name is not None:  # mutant: the old shared temp name
+        monkeypatch.setattr(pretrain_mod.uuid, "uuid4", lambda: type("U", (), {"hex": temp_name})())
+        monkeypatch.setattr(pretrain_mod.os, "getpid", lambda: 0)
+
+    def save_then_let_the_other_writer_finish(obj, f, *a, **kw):
+        real_save(obj, f, *a, **kw)
+        if not state["nested"]:
+            state["nested"] = True
+            save_frozen_representation(artifact, path)  # the other shard
+
+    monkeypatch.setattr(pretrain_mod.torch, "save", save_then_let_the_other_writer_finish)
+    save_frozen_representation(artifact, path)
+    return load_frozen_representation(path)
+
+
+def test_concurrent_writers_of_one_artifact_both_succeed(tmp_path, monkeypatch):
+    reloaded = _interleaved_save(tmp_path, monkeypatch, temp_name=None)
+    assert reloaded.manifest["digest"] == representation_digest(_make_small_artifact(seed=0))
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_a_shared_temp_name_loses_the_race(tmp_path, monkeypatch):
+    """Negative: with one temp name for every writer (the pre-29.11 code), the
+    first writer's os.replace finds its temp file already consumed."""
+    with pytest.raises(FileNotFoundError):
+        _interleaved_save(tmp_path, monkeypatch, temp_name="shared")

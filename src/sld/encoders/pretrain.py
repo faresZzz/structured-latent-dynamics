@@ -71,6 +71,7 @@ import hashlib
 import json
 import math
 import os
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import NamedTuple
@@ -787,7 +788,10 @@ def save_frozen_representation(artifact: FrozenRepresentationArtifact, path: str
         "manifest": manifest,
     }
     path = Path(path)
-    tmp_path = path.with_name(path.name + ".tmp")
+    # one temp name per writer: concurrent --shard processes build byte-identical
+    # artifacts and race here; a shared ".tmp" let one writer's os.replace
+    # consume the other's temp file (FileNotFoundError, PROTOCOL 29.11)
+    tmp_path = path.with_name(f"{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
     torch.save(payload, tmp_path)
     os.replace(tmp_path, path)
     return digest

@@ -44,7 +44,7 @@ def x_space_map(encoder, predictor, W):
     return fn
 
 
-def evaluate_root(root: Path, es: dict, curves: dict) -> list[dict]:
+def evaluate_root(root: Path, es: dict, curves: dict, dataset: str | None = None) -> list[dict]:
     reps = {}
     for f in sorted((root / "representations").glob("*.pt")):
         art = load_frozen_representation(f)
@@ -55,6 +55,8 @@ def evaluate_root(root: Path, es: dict, curves: dict) -> list[dict]:
     true = es["z_true"][:, 2 : 2 + K_long]
     rows = []
     for r in read_index(root.parent, root.name):
+        if dataset is not None and r["regime"] != dataset:
+            continue  # a root can hold several datasets (e.g. c000_n32 and c010_n32)
         run_dir = Path(r["run_dir"])
         cfg = torch.load(run_dir / "ckpt.pt", map_location="cpu", weights_only=False)["config"]
         rep = reps[cfg["representation_digest"]]
@@ -91,10 +93,11 @@ def main(argv=None) -> None:
     ap.add_argument("--eval-set", required=True)
     ap.add_argument("--out", type=Path, default=Path("results_phaseF/eval"))
     ap.add_argument("--eval-root", default="results_phaseF/eval_sets")
+    ap.add_argument("--dataset", default=None, help="only runs of this dataset key (index.csv column regime)")
     a = ap.parse_args(argv)
     es = load_or_build(a.eval_set, a.eval_root)
     curves: dict = {}
-    rows = [row for root in a.roots for row in evaluate_root(root, es, curves)]
+    rows = [row for root in a.roots for row in evaluate_root(root, es, curves, a.dataset)]
     a.out.parent.mkdir(parents=True, exist_ok=True)
     cols = list(dict.fromkeys(k for row in rows for k in row))
     with open(a.out.with_suffix(".csv"), "w", newline="") as f:
