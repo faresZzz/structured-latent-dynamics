@@ -5055,3 +5055,11 @@ Found while implementing 29.2–29.3; none moves a threshold, a prediction or a 
     now: the platform is equivalent iff `|e_H(re-run) - e_H(27 or 28)| <= 1e-3 x e_H(27 or 28)` for
     every re-run cell; otherwise the difference is reported beside every Phase F verdict, and
     Phase F contrasts are read only between cells trained on the same platform, which they all are.
+12. **The pendulum grid moves to one platform (dated 2026-11-26, before any pendulum reading).**
+    The first rental trained 25 of the 50 pendulum cells; three of its six pendulum shards died
+    at start-up on a race between concurrent writers of one representation file (fixed in
+    `d2bd0c6`, tests in both directions). Completing the grid on the Mac would have mixed two
+    platforms inside the same seed-paired contrasts, which item 11 forbids. All 50 pendulum
+    cells are therefore trained on the Mac; the 25 Vast-trained ones are kept aside
+    (`results_phaseF_vast1/`) and reported only as a platform comparison. The 85 oscillator
+    cells all ran on the same rented machine, so their contrasts are single-platform.
