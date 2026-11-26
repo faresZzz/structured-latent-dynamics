@@ -171,7 +171,7 @@ def test_both_levels_start_at_the_same_radius_band() -> None:
 def test_unknown_radius_is_refused(builder) -> None:
     with pytest.raises(ValueError, match="radius"):
         builder(d_z=4, d_u=1, delta=DELTA, r=2, width=32, radius="contractive")
-    assert set(_VALID_RADIUS) == {"free", "bounded"}
+    assert set(_VALID_RADIUS) == {"free", "bounded", "unit"}
 
 
 def test_mutant_broken_reparametrisation_is_caught() -> None:
@@ -203,3 +203,53 @@ def test_radius_does_not_change_the_head_width(builder) -> None:
     assert sum(p.numel() for p in free.parameters()) == sum(
         p.numel() for p in bounded.parameters()
     )
+
+
+# -- radius="unit" (PROTOCOL section 29.2's koop-unit arm): r = 1 exactly ------
+
+
+def _unit_radii(model, n_ctx: int = 200) -> torch.Tensor:
+    """Per-block ``exp(delta * alpha)`` from the head applied to random contexts
+    with random head weights: what the transition actually uses."""
+    torch.manual_seed(0)
+    with torch.no_grad():
+        model.head.weight.normal_(0.0, 3.0)
+        model.head.bias.normal_(0.0, 3.0)
+        c = torch.randn(n_ctx, model.head.in_features) * 5.0
+        return _radius(model._alpha(model.head(c)[..., : model.r]), model.delta)
+
+
+@pytest.mark.parametrize("builder", BUILDERS)
+def test_unit_radius_is_exactly_one_for_random_heads_and_contexts(builder) -> None:
+    for seed in range(5):
+        torch.manual_seed(seed)
+        model = builder(d_z=4, d_u=1, delta=DELTA, r=2, width=32, radius="unit")
+        assert torch.equal(_unit_radii(model), torch.ones(200, 2))
+
+
+def test_unit_radius_blocks_are_pure_rotations() -> None:
+    """``A_bar_i`` has unit norm columns and determinant 1 (to rounding)."""
+    model = MLPKPredictor(d_z=4, d_u=1, delta=DELTA, r=2, width=32, radius="unit")
+    with torch.no_grad():
+        model.head.weight.normal_(0.0, 2.0)
+        A, _ = model._operator_from_context(torch.randn(50, model.head.in_features))
+    for i in range(model.r):
+        blk = A[:, 2 * i : 2 * i + 2, 2 * i : 2 * i + 2]
+        assert torch.allclose(torch.linalg.det(blk), torch.ones(50), atol=1e-6)
+
+
+def test_mutant_nonzero_alpha_is_detected_by_the_unit_check(monkeypatch) -> None:
+    """Negative: a ``unit`` arm whose alpha is not 0 must fail the r == 1 check."""
+    model = MLPKPredictor(d_z=4, d_u=1, delta=DELTA, r=2, width=32, radius="unit")
+    monkeypatch.setattr(
+        MLPKPredictor, "_alpha", lambda self, x: torch.nn.functional.logsigmoid(x) / self.delta
+    )
+    assert not torch.equal(_unit_radii(model), torch.ones(200, 2))
+
+
+@pytest.mark.parametrize("builder", BUILDERS)
+def test_unit_radius_keeps_the_parameter_count_of_bounded(builder) -> None:
+    n = lambda m: sum(p.numel() for p in m.parameters())
+    unit = builder(d_z=4, d_u=1, delta=DELTA, r=2, width=32, radius="unit")
+    bounded = builder(d_z=4, d_u=1, delta=DELTA, r=2, width=32, radius="bounded")
+    assert n(unit) == n(bounded)

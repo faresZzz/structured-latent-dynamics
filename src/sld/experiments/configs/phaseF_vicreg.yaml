@@ -1,0 +1,53 @@
+# PHASE F -- PROTOCOL.md section 29 (Amendment 19), declared BEFORE any cell of
+# this file runs. Arms of 29.2 the VICReg control of 29.6: koop-bounded with w_var = w_cov = 0, MLP and transformer, 27's stratum.. Trainer settings copied from
+# primary_factorial.yaml (MLP backbone, 10 000 parameters, 8000 updates,
+# lr 1e-3, h_fr 25, grad_clip 100, identity representation, seeds 0-4).
+#
+# SEPARATE ROOT: results_phaseF/ shares no directory with any earlier root.
+# `delta`, `radius`, `r`, `dt` live in the arms' overrides, never in `base`
+# (a base-level key reaches every arm, including the families that reject it).
+# 'on-noVIC' = 27's `on` arm with the variance and covariance terms off. Compare with 27's `on` and `off`
+# (results_primary_factorial/). The determinism check (one `off` seed with w_var = w_cov = 0, must
+# reproduce 27's e_H bit for bit) is the last arm. N_expected = 1 x 3 arms x 5 seeds = 15
+# (the off arm is run for 5 seeds too; 29.6 asks for one -- use seed 0 only).
+exp_name: phaseF_vicreg
+
+datasets:
+  c010_n32:
+    system: {name: CoupledOscillators, params: {}}   # c = 0.1, 27's stratum
+    regime: {name: OURegime, params: {theta_ou: 1.0}}
+    obs: null
+    n_episodes: 32
+    T: 120
+    dt: 0.05
+    seed: 0
+
+base:
+  d_x: 4
+  d_z: 4
+  d_u: 1
+  encoder_hidden: []        # REQUIRED in identity mode
+  target_params: 10000
+  epochs: 8000
+  h_fr: 25
+  grad_clip: 100
+  step_subsample: 1.0
+  results_root: results_phaseF
+
+representation:
+  kind: identity
+  d_z: 4
+
+arms:
+  - backbone: mlp
+    structure: 'on'
+    overrides: {mu_j: 0.0, lr: 0.001, delta: 0.05, radius: bounded, r: 2, w_var: 0.0, w_cov: 0.0}
+  - backbone: transformer
+    structure: 'on'
+    overrides: {mu_j: 0.0, lr: 0.001, delta: 0.05, radius: bounded, r: 2, w_var: 0.0, w_cov: 0.0}
+  # determinism check (positive test of 29.6): `off` with VICReg weights 0
+  - backbone: mlp
+    structure: 'off'
+    overrides: {mu_j: 0.0, lr: 0.001, w_var: 0.0, w_cov: 0.0}
+
+seeds: [0, 1, 2, 3, 4]

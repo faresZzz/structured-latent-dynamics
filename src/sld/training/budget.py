@@ -30,7 +30,8 @@ from torch import nn
 from sld.predictors.koopman_ssm import KoopmanSSMPredictor
 from sld.predictors.min_ssm import SelectiveSSMContextBackbone, SelectiveSSMPredictor
 from sld.predictors.mlp import MLPContextBackbone, MLPPredictor
-from sld.predictors.registry import STRUCTURED_FAMILIES, _FAMILY_CONSTRUCTORS
+from sld.predictors.hamiltonian import HamiltonianPredictor
+from sld.predictors.registry import HAMILTONIAN_FAMILIES, STRUCTURED_FAMILIES, _FAMILY_CONSTRUCTORS
 from sld.predictors.structured import StructuredPredictor
 from sld.predictors.transformer import (
     CausalTransformerContextBackbone,
@@ -41,6 +42,8 @@ from sld.predictors.transformer import (
 # one gets a default for it (the historical koopman_ssm and every structured
 # arm alike -- PROTOCOL.md section 13.1 gives them the same fixed Delta).
 _DELTA_REQUIRED = frozenset({"koopman_ssm", *STRUCTURED_FAMILIES})
+# the Hamiltonian arms' step size is ``dt`` (the system's, no default) -- same reason
+_DT_REQUIRED = frozenset(HAMILTONIAN_FAMILIES)
 
 # families whose width knob feeds multi-head attention and must therefore
 # stay divisible by ``n_heads`` (the structured transformer arm has one too:
@@ -334,6 +337,9 @@ def _kwargs_for(family: str, w: int, d_z: int, d_u: int, fixed: dict) -> dict:
             psi_hidden=(w,),
             pi_hidden=(w,),
         )
+    elif family in HAMILTONIAN_FAMILIES:
+        # width = hidden width of both T and V; dt (required) is the system's step
+        kwargs = dict(d_h=d_z, d_u=d_u, dt=fixed["dt"], width=w)
     else:
         raise ValueError(
             f"_kwargs_for: no kwargs recipe for family {family!r} -- a family in the "
@@ -423,6 +429,9 @@ def match_budget(family: str, d_z: int, d_u: int, target_params: int = 10_000, *
             "it is a physical constant with no sane default, unlike the other families' "
             "width knob"
         )
+
+    if family in _DT_REQUIRED and "dt" not in fixed:
+        raise ValueError(f"match_budget({family!r}, ...) requires dt=... (the system's step size)")
 
     lo = step = fixed.get("n_heads", 2) if family in _HEAD_DIVISIBLE else 1
 

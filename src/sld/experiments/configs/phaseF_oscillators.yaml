@@ -1,0 +1,72 @@
+# PHASE F -- PROTOCOL.md section 29 (Amendment 19), declared BEFORE any cell of
+# this file runs. Arms of 29.2 off, koop-bounded, koop-unit, ham, ham-D for the oscillators at both damping levels (c = 0 and c = 0.1).. Trainer settings copied from
+# primary_factorial.yaml (MLP backbone, 10 000 parameters, 8000 updates,
+# lr 1e-3, h_fr 25, grad_clip 100, identity representation, seeds 0-4).
+#
+# SEPARATE ROOT: results_phaseF/ shares no directory with any earlier root.
+# `delta`, `radius`, `r`, `dt` live in the arms' overrides, never in `base`
+# (a base-level key reaches every arm, including the families that reject it).
+# koop-oracle is in phaseF_oscillators_oracle.yaml: the factorial runner crosses every dataset with every arm, and the closed-form basis T is
+# specific to one damping level, so the oracle arm cannot share this file's two datasets.
+# off and koop-bounded at c = 0.1 are 'reused from 27' in 29.2; they are declared here too
+# (cheap, and the evaluation set needs checkpoints under this root) -- skip them if reusing.
+# N_expected = 2 datasets x 5 arms x 5 seeds = 50.
+exp_name: phaseF_oscillators
+
+datasets:
+  c000_n32:
+    system: {name: CoupledOscillators, params: {c: 0.0}}
+    regime: {name: OURegime, params: {theta_ou: 1.0}}
+    obs: null
+    n_episodes: 32
+    T: 120
+    dt: 0.05
+    seed: 0
+  c010_n32:
+    system: {name: CoupledOscillators, params: {}}   # c = 0.1, identical to 27's stratum
+    regime: {name: OURegime, params: {theta_ou: 1.0}}
+    obs: null
+    n_episodes: 32
+    T: 120
+    dt: 0.05
+    seed: 0
+
+base:
+  d_x: 4
+  d_z: 4
+  d_u: 1
+  encoder_hidden: []        # REQUIRED in identity mode
+  target_params: 10000
+  epochs: 8000
+  h_fr: 25
+  grad_clip: 100
+  step_subsample: 1.0
+  results_root: results_phaseF
+
+representation:
+  kind: identity
+  d_z: 4
+
+arms:
+  # off
+  - backbone: mlp
+    structure: 'off'
+    overrides: {mu_j: 0.0, lr: 0.001}
+  # koop-bounded (27's `on` arm)
+  - backbone: mlp
+    structure: 'on'
+    overrides: {mu_j: 0.0, lr: 0.001, delta: 0.05, radius: bounded, r: 2}
+  # koop-unit (radius = unit: alpha = 0, r = 1 exactly)
+  - backbone: mlp
+    structure: 'on'
+    overrides: {mu_j: 0.0, lr: 0.001, delta: 0.05, radius: unit, r: 2}
+  # ham: H = T(S^-1 p) + V(q, u), leapfrog step dt
+  - backbone: mlp
+    structure: ham
+    overrides: {mu_j: 0.0, lr: 0.001, dt: 0.05}
+  # ham-D: ham + learned friction D = L L^T, Strang splitting
+  - backbone: mlp
+    structure: ham-D
+    overrides: {mu_j: 0.0, lr: 0.001, dt: 0.05}
+
+seeds: [0, 1, 2, 3, 4]

@@ -33,7 +33,7 @@ from sld.objectives.jac_reg import Gauge, TotalJacobianPenalty, gauge_digest
 from sld.objectives.jepa import EMATarget, JEPALoss
 from sld.objectives.vicreg import covariance_loss, variance_loss
 from sld.predictors.base import PredictorState
-from sld.predictors.registry import STRUCTURED_FAMILIES, get_predictor
+from sld.predictors.registry import HAMILTONIAN_FAMILIES, STRUCTURED_FAMILIES, get_predictor
 from sld.training.seeding import set_seed
 
 if TYPE_CHECKING:
@@ -106,6 +106,9 @@ _FAMILY_CONFIG_KEYS: dict[str, frozenset[str]] = {
     "mlp_k": _STRUCTURED_KEYS,
     "transformer_k": _STRUCTURED_KEYS | {"n_heads", "max_len"},
     "ssm_k": _STRUCTURED_KEYS | {"delta_min", "delta_max"},
+    # PROTOCOL 29: dt is the system's step (required, like delta); width is budget-owned
+    "ham": frozenset({"dt"}),
+    "ham_d": frozenset({"dt"}),
 }
 _MODEL_KEYS = frozenset().union(*_FAMILY_CONFIG_KEYS.values())
 
@@ -650,6 +653,9 @@ class Trainer:
             elif family == "ssm_k":
                 _resolve("delta_min", 1e-4)
                 _resolve("delta_max", 10.0)
+        elif family in HAMILTONIAN_FAMILIES:
+            if self.config.get("dt") is None:
+                raise ValueError(f"family {family!r} requires dt in the config")
         elif family == "koopman_ssm":
             # conditional requiredness is schema validation, not a fit-time
             # surprise (round 5): delta is koopman's physical ZOH step

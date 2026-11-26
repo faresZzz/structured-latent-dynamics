@@ -4999,3 +4999,41 @@ predictors contract at long horizons. Reported as a table, all 30 rows.
   after 27 and 28 were published. It is reported as found, before its root runs.
 - **The Hamiltonian and friction arms are new code.** They carry 29.3's two-check tests and are
   committed before any Phase F cell runs.
+
+### 29.10 Dated precisions, written before any Phase F training cell runs (dated 2026-11-26)
+
+Found while implementing 29.2–29.3; none moves a threshold, a prediction or a reading rule.
+
+1. **`ham-D`'s `L` is initialised at `1e-3 I`, not at 0.** At `L = 0` the gradient of
+   `D = L L^T` is exactly zero, so `L` could never leave 0 and `ham-D` would be `ham` by
+   construction. `D = 1e-6 I` at initialisation; a test pins that `L = 0` reproduces `ham` bit
+   for bit. The registry spells the family `ham_d`.
+2. **`T` and `V` are tanh MLPs with two hidden layers of one width `w`**, the budget knob
+   (`w = 68` on both systems; 10 000 / 10 003 parameters on the oscillators, 9 863 / 9 864 on the
+   pendulum). The Koopman arms on the pendulum use one block (`r = 1`, `delta = dt = 0.02`).
+3. **The reused arms are re-run, not reused.** `off` and `koop-bounded` at `c = 0.1` are trained
+   again inside Phase F; the pipeline is deterministic, so each must reproduce 27.8.3's
+   per-seed `e_H` exactly (a positive control of the whole pipeline). A mismatch is reported
+   before any Phase F reading. `koop-oracle` at `c = 0.1` is likewise re-run against 28.7. The
+   `c = 0` oracle basis is declared in its own configuration (`phaseF_oscillators_oracle.yaml`),
+   because the runner crosses every dataset with every arm.
+4. **29.6's determinism arm runs on all five seeds**, not one: five bit-for-bit reproductions are
+   a stronger check at negligible cost.
+5. **Evaluation sets** (29.2): data seeds 9001 (oscillators `c = 0`, hash `dda5b901`), 9002
+   (`c = 0.1`, `70b006cf`), 9003 (pendulum `zeta = 0`, `681f234a`), 9004 (`zeta = 0.1`,
+   `99833d8b`); disjointness from every training seed is asserted in code. Free rollouts start
+   at index 1 of `z_true` (12's `x_0` convention); `J_true` uses the same convention, central
+   differences with `eps = 1e-6` on the RK4 simulator.
+6. **The gate on the evaluation set** uses the stratum's frozen `e_1_pers` for `tau_1`, as 27.
+7. **The linear symplectic reference (29.3 item 4) was fitted on 120-step rollouts**, the full
+   length of the training episodes, not on `K_long`: training episodes are 120 steps long. It
+   was computed on 2026-11-26 before any Phase F training cell; `M = exp(J S)`, `S` symmetric.
+   Its numbers are reported in 29.11 with everything else, not before.
+8. **The energy drift is computed in raw coordinates** (unit masses; pendulum per `m L^2`); the
+   Jacobian ratio needs no `sigma` (the same diagonal rescaling cancels on both sides).
+9. **A run-identity test fails on the committed code, before any Phase F change.** With the
+   Phase F code stashed, `tests/test_basis_root.py::test_the_primary_factorial_s_mlp_cells_pin_real_run_directories`
+   fails on HEAD `c0ee001` (config hash `5285099f` where `7b73e3d6` is pinned); the other 1 189
+   tests pass with Phase F in. The cause is not yet established. It is recorded here, before the
+   re-runs of item 3, because those re-runs are exactly what will show whether 27's numbers are
+   still reproduced by the current code.

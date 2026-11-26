@@ -108,8 +108,9 @@ _VALID_LIFT = ("mlp", "identity", "frozen")
 # is the exact failure 28.2's oracle arm exists to remove. Refuse instead.
 _MAX_BASIS_COND = 1e8
 
-# the two levels of the radius parametrisation (PROTOCOL section 23)
-_VALID_RADIUS: tuple[str, ...] = ("free", "bounded")
+# the levels of the radius parametrisation (PROTOCOL section 23; "unit" is
+# section 29.2's koop-unit arm: alpha = 0 exactly, so r = 1 exactly)
+_VALID_RADIUS: tuple[str, ...] = ("free", "bounded", "unit")
 
 
 @runtime_checkable
@@ -319,6 +320,10 @@ class StructuredPredictor(PredictorModule):
         """
         if self.radius == "free":
             return head_slice
+        if self.radius == "unit":
+            # pure rotation: alpha = 0 identically (the head's alpha outputs
+            # stay in the Linear, so the parameter count is that of "bounded")
+            return torch.zeros_like(head_slice)
         return torch.nn.functional.logsigmoid(head_slice) / self.delta
 
 

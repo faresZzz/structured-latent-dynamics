@@ -152,6 +152,15 @@ _FAMILY_BY_PAIR: dict[tuple[str, str], str] = {
     ("ssm", "on"): "ssm_k",
 }
 
+# PROTOCOL.md section 29's Hamiltonian arms, kept apart from the 3x2 table above
+# (which registry/FAMILIES tests pin at six cells). "backbone: mlp" only says the
+# potentials T and V are MLPs; there is no context backbone and no lift.
+_PHASE_F_FAMILY_BY_PAIR: dict[tuple[str, str], str] = {
+    ("mlp", "ham"): "ham",
+    ("mlp", "ham-D"): "ham_d",
+}
+_PHASE_F_STRUCTURES = tuple(s for _, s in _PHASE_F_FAMILY_BY_PAIR)
+
 # Registered, loadable, and never a cell of this factorial: the registry
 # carries SEVEN families for SIX factorial cells (PROTOCOL.md section 13.1).
 # koopman_ssm stays constructible so every published artifact keeps its
@@ -244,17 +253,18 @@ def _validate_arm(idx: int, arm: dict) -> str:
         raise ValueError(f"arms[{idx}]: missing keys {missing}")
     if arm["backbone"] not in _BACKBONES:
         raise ValueError(f"arms[{idx}]: unknown backbone {arm['backbone']!r}, expected one of {_BACKBONES}")
-    if arm["structure"] not in _STRUCTURES:
+    if arm["structure"] not in (*_STRUCTURES, *_PHASE_F_STRUCTURES):
         raise ValueError(
-            f"arms[{idx}]: structure must be 'off' or 'on', got {arm['structure']!r}"
+            f"arms[{idx}]: structure must be one of {(*_STRUCTURES, *_PHASE_F_STRUCTURES)}, got {arm['structure']!r}"
         )
     pair = (arm["backbone"], arm["structure"])
-    if pair not in _FAMILY_BY_PAIR:
+    pairs = {**_FAMILY_BY_PAIR, **_PHASE_F_FAMILY_BY_PAIR}
+    if pair not in pairs:
         raise ValueError(
             f"arms[{idx}]: backbone={arm['backbone']!r} structure={arm['structure']!r} "
-            f"has no predictor family -- known pairs are {sorted(_FAMILY_BY_PAIR)}"
+            f"has no predictor family -- known pairs are {sorted(pairs)}"
         )
-    family = _FAMILY_BY_PAIR[pair]
+    family = pairs[pair]
     if family in _NON_FACTORIAL_FAMILIES:
         raise ValueError(
             f"arms[{idx}]: backbone={arm['backbone']!r} structure={arm['structure']!r} "

@@ -1,0 +1,58 @@
+# PHASE F -- PROTOCOL.md section 29 (Amendment 19), declared BEFORE any cell of
+# this file runs. Arms of 29.2 koop-oracle at c = 0 only (28's oracle arm with radius = unit).. Trainer settings copied from
+# primary_factorial.yaml (MLP backbone, 10 000 parameters, 8000 updates,
+# lr 1e-3, h_fr 25, grad_clip 100, identity representation, seeds 0-4).
+#
+# SEPARATE ROOT: results_phaseF/ shares no directory with any earlier root.
+# `delta`, `radius`, `r`, `dt` live in the arms' overrides, never in `base`
+# (a base-level key reaches every arm, including the families that reject it).
+# The basis T is the closed-form real Jordan transform of the c = 0 generator: eigh of the
+# stiffness matrix K = [[1.5, -0.5], [-0.5, 2.0]], rows (v_i . q, -v_i . p / omega_i), omega = 1.0913, 1.5195.
+# Frozen as a LITERAL (28.2: LAPACK does not fix eigenvector scaling); T A T^-1 is block-diagonal
+# to 1e-16 (tests/predictors/test_hamiltonian.py checks it). c = 0.1's oracle is 28's, reused.
+# N_expected = 1 x 1 x 5 = 5.
+exp_name: phaseF_oscillators_oracle
+
+datasets:
+  c000_n32:
+    system: {name: CoupledOscillators, params: {c: 0.0}}
+    regime: {name: OURegime, params: {theta_ou: 1.0}}
+    obs: null
+    n_episodes: 32
+    T: 120
+    dt: 0.05
+    seed: 0
+
+base:
+  d_x: 4
+  d_z: 4
+  d_u: 1
+  encoder_hidden: []        # REQUIRED in identity mode
+  target_params: 10000
+  epochs: 8000
+  h_fr: 25
+  grad_clip: 100
+  step_subsample: 1.0
+  results_root: results_phaseF
+
+representation:
+  kind: identity
+  d_z: 4
+
+arms:
+  - backbone: mlp
+    structure: 'on'
+    overrides:
+      mu_j: 0.0
+      lr: 0.001
+      delta: 0.05
+      radius: unit
+      r: 2
+      lift: frozen
+      psi_matrix:
+      - [-0.8506508083520399, -0.5257311121191335, 0.0, 0.0]
+      - [0.0, 0.0, 0.7794684420108913, 0.4817379903206571]
+      - [-0.5257311121191335, 0.8506508083520399, 0.0, 0.0]
+      - [0.0, 0.0, 0.3459792987764457, -0.5598062648241442]
+
+seeds: [0, 1, 2, 3, 4]

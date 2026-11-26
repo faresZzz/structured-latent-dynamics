@@ -11,6 +11,9 @@ comparing families at a fixed parameter budget is comparing like with like.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
+from sld.predictors.hamiltonian import HamiltonianPredictor
 from sld.predictors.koopman_ssm import KoopmanSSMPredictor
 from sld.predictors.min_ssm import SelectiveSSMPredictor
 from sld.predictors.mlp import MLPPredictor
@@ -24,6 +27,10 @@ from sld.predictors.transformer import CausalTransformerPredictor
 # treats them as one branch -- that is the point of the shared signature.
 STRUCTURED_FAMILIES: tuple[str, ...] = ("mlp_k", "transformer_k", "ssm_k")
 
+# PROTOCOL.md section 29's two Hamiltonian arms. Registered and constructible,
+# but NOT in ``FAMILIES`` (the seven of the 3x2 factorial); ``ham_d`` = ``ham-D``.
+HAMILTONIAN_FAMILIES: tuple[str, ...] = ("ham", "ham_d")
+
 # family name -> constructor: lives HERE (predictors) so the dependency runs
 # one way only (training.budget imports this map; predictors never imports
 # training at module scope -- adversarial review round 1, circular import)
@@ -33,7 +40,7 @@ STRUCTURED_FAMILIES: tuple[str, ...] = ("mlp_k", "transformer_k", "ssm_k")
 # never a cell of the 3x2 factorial (PROTOCOL.md section 13.1). That
 # asymmetry is deliberate and is enforced where it matters -- an arm
 # resolving to it is refused by ``experiments.factorial._validate_arm``.
-_FAMILY_CONSTRUCTORS: dict[str, type] = {
+_FAMILY_CONSTRUCTORS: dict[str, Callable] = {
     "mlp": MLPPredictor,
     "transformer": CausalTransformerPredictor,
     "min_ssm": SelectiveSSMPredictor,
@@ -41,9 +48,11 @@ _FAMILY_CONSTRUCTORS: dict[str, type] = {
     "mlp_k": MLPKPredictor,
     "transformer_k": TransformerKPredictor,
     "ssm_k": SSMKPredictor,
+    "ham": lambda **kw: HamiltonianPredictor(friction=False, **kw),
+    "ham_d": lambda **kw: HamiltonianPredictor(friction=True, **kw),
 }
 
-FAMILIES: tuple[str, ...] = tuple(_FAMILY_CONSTRUCTORS)
+FAMILIES: tuple[str, ...] = tuple(f for f in _FAMILY_CONSTRUCTORS if f not in HAMILTONIAN_FAMILIES)
 
 
 def get_predictor(family: str, d_z: int, d_u: int, target_params: int = 10_000, **overrides):
