@@ -77,7 +77,7 @@ stratum you are in saves most of the confusion.
    roots (**23**, **25**), their two dated precisions (**26**), the primary factorial
    across backbones (**27**), and the basis root, declared and unrun (**28**).
 
-### The eighteen amendments, one line each
+### The nineteen amendments, one line each
 
 | § | amendment | what it changed |
 |---|---|---|
@@ -100,6 +100,7 @@ stratum you are in saves most of the confusion.
 | 26 | — | two dated precisions: why `nolift` is worse than both arms, and campaign B's hidden mechanism |
 | 27 | 17 | lifted the ceiling for ONE root — the backbone axis, never measured |
 | 28 | 18 | lifted it a second time, for the one experiment 26.0 named and declined |
+| 29 | 19 | Phase F: lifted it a third time **on the author's own signature, against 28.5's bar**; Koopman blocks against a Hamiltonian flow; the VICReg control |
 
 ### Three conventions that explain the shape of this file
 
@@ -4781,3 +4782,220 @@ independence, and it is counted as the control 28.3 declared it to be, not as a 
 The cost clause of 28.2 closes as measured: one cell alone at 2186 s wall-clock
 (0.273 s/update), the fourteen others as three concurrent stride shards; the root completed
 without any threshold, rate, clamp or sample-size change (28.6).
+
+---
+
+## 29. Amendment 19 — Phase F: which structure for which dynamics? Koopman blocks against a volume-preserving Hamiltonian flow (dated 2026-11-26)
+
+### 29.0 What is being overridden, and why it is declared in the first line
+
+28.5 closes with: "**This is the last root of this repository.** A third lift is not available
+to the author on his own signature: any further root requires a written external objection,
+from a named reader who is not the author, recorded in this file with its date."
+
+**This section lifts that ceiling on the author's own signature, and the bar 28.5 set is NOT
+met.** No named external reader has objected in writing. The decision is the author's, taken
+on 2026-11-26 (decision D1 of the Phase F plan: "same repository"), and it is recorded here
+rather than softened, because a ceiling lifted quietly was never a ceiling.
+
+**The argument a reader may reject.** 28.5 guards against one failure: re-asking an answered
+question with one more knob until the sign turns. The roots below do not re-ask 23–28's
+question (*in the identity basis, does the rotation-scaling class beat an unstructured
+predictor on coupled oscillators?*). They ask a different one, raised from outside this
+repository: on 2026-10-11 Yalovetzky, Balestriero and LeCun published LeHami
+(arXiv:2610.15267; v2 2026-11-23), which asks the same opening question as this study with a
+different structure — a separable Hamiltonian flow integrated by an exactly symplectic
+leapfrog step — and reports the opposite sign at long horizons. The question that external
+publication opens is **which structure suits which dynamics, and why**. A published paper is
+not the written objection 28.5 asks for; the author judges it the nearest thing available and
+says so here, where the judgement can be contested.
+
+**Decided, not derived**: that the ceiling is lifted; that Phase F lives in this repository
+(not a new one); that it uses the MLP backbone only (plus the transformer for the VICReg
+control of 29.6); that the representation is the identity throughout. **The author has 27's
+and 28's numbers in hand, and LeHami's.** 29.4 (predictions) and 29.5 (what falsifies them)
+are therefore written before any Phase F cell, evaluation or reference computation runs.
+
+### 29.1 The question, stated so that every answer is publishable
+
+The two structures make different bets.
+
+- **Rotation-scaling blocks (this repository, 13, 23).** Linear in a lifted basis; exact for
+  linear systems with complex-pair spectra in their real Jordan basis (26.0); represent
+  dissipation directly (radius `r = e^{Delta alpha} < 1`); the `bounded` level forces
+  `r <= 1`, i.e. every block contracts or is neutral. Volume factor per lifted step
+  `prod r_i^2`. Nothing guarantees volume in state coordinates (`psi`, `pi` are not inverses).
+- **Separable Hamiltonian leapfrog (LeHami, Prop. 1/2, proof read in full).** Exactly
+  symplectic for every parameter, step and action: `det = 1`, no uniform contraction, no
+  asymptotically stable fixed point, no merging of states. Represents conservative systems,
+  linear or not. **Cannot represent volume loss**: with friction the true flow multiplies
+  volume by `e^{tr(A) Delta} < 1` per step, which a `det = 1` map cannot follow in a state of
+  the system's own dimension (LeHami App. C.4, and its own stated limitation).
+- **A third structure, ours: Hamiltonian flow with learned friction.** LeHami proposes it as
+  future work (App. C.4: `D = L L^T >= 0` in the momentum equation) and does not test it. Here
+  it is integrated explicitly by Strang splitting: an exact half-step `p <- exp(-Delta D / 2) p`,
+  the leapfrog step, a second exact half-step. Its Jacobian determinant is `exp(-Delta tr D)`,
+  **uniform over the state**: volume is lost at one learned rate, as under viscous friction.
+  With `D = gamma I` the step is conformal-symplectic (McLachlan & Perlmutter, J. Geom. Phys.
+  39, 2001). `D = 0` recovers the Hamiltonian arm exactly. It gives up "no attracting fixed
+  point" on purpose — a damped system has one.
+
+**The question:** across {linear, nonlinear} x {conservative, dissipative} dynamics, which of
+these structures predicts long free rollouts best, which collapses, and does each win where
+its assumption holds? A single overall winner is not sought; "each wins in its own cell",
+"one wins everywhere" and "none beats the free MLP" are all publishable answers.
+
+### 29.2 The roots
+
+**Systems and data.** Identity representation everywhere (the predictor sees the true state).
+- `CoupledOscillators` (`m1 = m2 = 1`, `k1 = 1`, `k_c = 0.5`, `k2 = 1.5`, `dt = 0.05`),
+  `c in {0, 0.1}`. State `(q1, q2, q1dot, q2dot)`; `q` = positions, `p` = velocities (unit mass,
+  so `p = qdot` exactly).
+- `DampedPendulum` (`m = 1`, `L = 1`, `g = 9.81`, `dt = 0.02`), `zeta in {0, 0.1}`. State
+  `(theta, thetadot)`, **theta never wrapped**. Identity representation, not 21's pretrained
+  encoder: Phase F scores predictors, as 23–28 do.
+- Actions: 27's OU regime (`theta_ou = 1`, `u_max = 2`), exogenous. Training data: 32
+  episodes of `T = 120`, split 26/3/3, data seeds as 27 — continuity with 27 for the training
+  side.
+- **Evaluation set, new:** 100 episodes per system and damping level, same generator and
+  regime, a data seed disjoint from every training seed, length `T_eval = K_long + 10` steps. 27's 3-episode test split is reported beside it for continuity only.
+
+**Arms** (MLP backbone, `target_params = 10 000` matched to ±5 % by `match_budget`, 8000
+updates, lr `1e-3`, `h_fr = 25`, the trainer and loss of 27 unchanged, seeds 0–4):
+
+| arm | definition | cells | status |
+|---|---|---|---|
+| `off` | unstructured MLP | all 4 | oscillator `c = 0.1`: reused from 27 |
+| `koop-bounded` | 27's `on` arm: rotation-scaling cell, `radius = bounded`, `lift = mlp` | all 4 | oscillator `c = 0.1`: reused from 27 |
+| `koop-unit` | same cell, new level `radius = unit` (`alpha = 0`, `r = 1` exactly) | all 4 | new |
+| `koop-oracle` | 28's oracle arm (`psi` frozen at the closed-form real Jordan transform) | oscillators only | `c = 0.1`: reused from 28; `c = 0`: new, `radius = unit` |
+| `ham` | `H = T(S^-1 p) + V(q, u)`, two MLPs, one leapfrog step per `dt`, learned `S = diag(e^sigma)`, no lift | all 4 | new |
+| `ham-D` | `ham` + learned `D = L L^T`, Strang-split exact friction half-steps, `L` initialised at 0 | all 4 | new |
+
+**Declared asymmetry.** `ham` and `ham-D` receive the canonical split `(q, p)` directly; the
+learned Koopman arms must find their basis — the coupling 26.0 measured. `koop-oracle` is the
+basis-given counterpart, available only where the basis has a closed form (oscillators).
+
+### 29.3 Measures (identical for every arm; each carries a positive and a negative test, REGLES 7.1)
+
+Horizons are fixed in physical time, so that both systems are read several periods past the
+25-step training window: `K in {25, 70, K_long}`, with `K_long` = three periods of the
+slowest undamped mode (oscillators: `3 x 2 pi / 1.0913 / 0.05` -> 346 steps, 1.0913 rad/s being the slower undamped
+frequency, `sqrt` of the smaller eigenvalue of the stiffness matrix; pendulum:
+`3 x 2 pi / 3.132 / 0.02` -> 301 steps). Free rollouts start at the first state of each
+evaluation episode, as 12's `e_h`.
+
+1. **`e_h(K)`** — 12.1's definition (RMS over episodes and coordinates of `(x_hat - x)/sigma_train`),
+   at the three horizons. **Primary statistic of Phase F: `e_h(K_long)`**; `e_H = e_h(25)` is
+   reported for continuity with 23–28.
+2. **Four collapse ratios** (LeHami App. D.4.2, taken on true states because the
+   representation is the identity; rollout over truth, 1 = right, < 1 contracts, > 1 drifts),
+   in `sigma_train`-normalised coordinates:
+   distance between rollouts (median over all pairs of evaluation episodes);
+   Jacobian volume (`|det J_model,K|^(1/n) / |det J_true,K|^(1/n)` of the K-step map from the
+   initial state, `n` = state dimension, `J_true` by finite differences on the simulator under
+   the episode's own actions, `J_model` by autograd; median over episodes — this replaces
+   LeHami's tangent-area fit, which needs nearby starts under identical actions);
+   spread (RMS distance of the rollout cloud at `K` to its mean);
+   effective rank (`(sum s)^2 / sum s^2` of the centred cloud at `K`).
+3. **Energy drift** at each `K`: `mean |E(x_hat_K) - E(x_K)| / mean E(x_K)`, with the true
+   energy of each system (oscillators `p^T p / 2 + q^T K q / 2`; pendulum
+   `thetadot^2 / 2 + omega0^2 (1 - cos theta)`, per unit `m L^2`).
+4. **Linear symplectic reference** for the dissipative oscillator, computed before any training:
+   the best linear model `x_{t+1} = M x_t + b u_t` with `M` symplectic (`M^T J M = J`), fitted by
+   gradient descent on the `K_long` rollout error of the training episodes. A **reference curve,
+   not a proven floor** (a nonlinear volume-preserving map is not bound by it).
+5. **Positive control**: 12's gate (`gamma = 5`, `gamma_1 = 2`), per arm and cell, reported,
+   never used for eligibility (28.3).
+
+### 29.4 Reading rule and predictions (written before the numbers)
+
+**Reading rule.** In a cell, "A beats B" at horizon `K` iff the seed-paired mean of
+`e_h_A(K) - e_h_B(K)` is negative AND at least 4 of 5 seeds are negative; "B beats A"
+symmetrically; otherwise "indeterminate". Means ± SE (`ddof = 1`) and per-seed signs are
+printed beside every verdict, as 28.7. Collapse ratios are read per arm: "contracts" iff the
+seed mean of the distance ratio at `K_long` is below 0.9 with at least 4 of 5 seeds below 1;
+"drifts" iff above 1.1 with 4 of 5 above 1.
+
+**Predictions, from 29.1:**
+- **PF1 — oscillators, `c = 0`.** `ham` and `koop-unit` each beat `off` at `K_long`. No order is
+  predicted between `ham`, `koop-unit` and `koop-oracle` (all three contain the truth).
+  `koop-bounded` contracts.
+- **PF2 — oscillators, `c = 0.1`.** `koop-bounded` beats `ham` and `koop-unit` at `K_long`;
+  `ham-D` beats `ham`. `ham`'s energy drift is positive and larger than `ham-D`'s (it keeps
+  energy the truth loses).
+- **PF3 — pendulum, `zeta = 0`.** `ham` beats `koop-bounded`, `koop-unit` and `off` at `K_long`.
+- **PF4 — pendulum, `zeta = 0.1`.** `ham-D` beats `ham`, `koop-bounded`, `koop-unit` and `off`
+  at `K_long`. This is the cell where the third structure is tested.
+- **PF5 — collapse.** `off` contracts in all four cells; `ham` does not contract in any cell.
+
+### 29.5 What falsifies, and what each outcome may be called
+
+- Each of PF1–PF5 is reported as **supported**, **contradicted** or **indeterminate** by 29.4's
+  rule, in a table, all five, whatever they return.
+- If PF4 is contradicted or indeterminate, the sentence is: *learned friction did not make the
+  Hamiltonian arm the best predictor on the damped pendulum*. It is not reported as "a step
+  toward" anything.
+- If `ham` beats the Koopman arms in the oscillator cells too, the sentence is: *the
+  Hamiltonian structure won where the Koopman class contains the truth*, and 29.1's "each wins
+  where its assumption holds" is reported as **refuted** there.
+- If no structured arm beats `off` anywhere, that is the headline, at the same weight.
+- A cell whose `off` arm fails the positive control is still read; its failure is printed in
+  the same row.
+- **The pendulum gate check.** Before the grid, one seed of `off` and `ham` runs on each
+  pendulum cell. If `off` fails the positive control there, the author is told before the grid
+  runs, and the decision to proceed is recorded here with its date. No threshold moves.
+
+### 29.6 The VICReg control (decision D2, 2026-11-26)
+
+**What was found while mapping the code for this section, before any Phase F number.** The
+trainer applies VICReg's variance and covariance terms to `lift(z)` for every arm
+(`training/trainer.py` lines 920–932, weights 1 by default, lines 60–61). For `off`, the lift
+is the frozen identity: the term is constant and its gradient is zero. For `on`, `psi` is
+trained and VICReg pushes on it. For 28's `on-oracle`, `psi` is frozen and the term is again
+inert. **So 27's `on` − `off` contrast and 28's `on-oracle` − `on-learned` contrast both carry
+a difference in regularisation that 27.2 does not list.** The README's sentence "the on−off
+contrast carries no confound" is therefore not established until this is measured.
+
+**The root.** `koop-bounded` with `w_var = w_cov = 0`, on 27's stratum (oscillators, `c = 0.1`,
+27's data), **MLP and transformer backbones**, seeds 0–4: 10 cells. `off` is not re-run: its
+VICReg term has zero gradient, and one seed of `off` with `w_var = w_cov = 0` is run as a
+determinism check that must reproduce 27's `e_H` bit for bit (positive test) — a mismatch
+voids this root.
+
+**Reading, written now.** Per backbone, `share = (e_H(on) - e_H(on-noVIC)) / (e_H(on) - e_H(off))`,
+seed-paired, mean ± SE. And 29.4's rule on `on-noVIC` − `off`:
+- if `on-noVIC` − `off` stays **supported positive** (4/5 or 5/5) on both backbones: 27's
+  headline stands, with the measured share printed beside it;
+- if it becomes **indeterminate or negative** on a backbone: 27's headline is declared
+  **confounded by VICReg on that backbone**, and FINDINGS and README say so in their first
+  paragraph, dated. This is a defect found before the data of this root, so it is repaired by
+  measurement here; 27.8.3's numbers are not edited.
+
+### 29.7 Evaluation of 27's existing checkpoints
+
+29.3's measures (all of them, at the three horizons, on the new evaluation set) are computed on
+the 30 checkpoints of `results_primary_factorial/` (three backbones x `off`/`on` x five seeds).
+No training. Expectation (LeHami Table 1, not a prediction scored here): unstructured
+predictors contract at long horizons. Reported as a table, all 30 rows.
+
+### 29.8 What Phase F does NOT do
+
+- No images and no learned encoder: the identity representation is kept on purpose (Phase F
+  compares predictors, as 23–28 did). LeHami's pixel setting is not reproduced, and nothing
+  here is a claim about it.
+- No planning, no transformer or ssm backbone in the grid (transformer only in 29.6), one model
+  size (10 000 parameters), 26 training episodes.
+- No threshold of 12, 15, 23, 27 or 28 moves; 27.8.3 and 28.7 are not edited.
+- The linear symplectic reference (29.3 item 4) is not a bound and is not called one.
+
+### 29.9 Honesty declaration
+
+- **The ceiling of 28.5 is lifted on the author's signature, against its own stated bar.**
+  Declared in the first line of 29.0.
+- **The author has read LeHami's results and holds 27's and 28's.** The predictions of 29.4 are
+  derived from 29.1's structural argument, and every outcome is reported by 29.5.
+- **The VICReg asymmetry of 29.6 was found by the author's own code mapping on 2026-11-25**,
+  after 27 and 28 were published. It is reported as found, before its root runs.
+- **The Hamiltonian and friction arms are new code.** They carry 29.3's two-check tests and are
+  committed before any Phase F cell runs.
