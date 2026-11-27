@@ -81,6 +81,19 @@ STRUCTURE_COLORS: dict[str, str] = {
     "on-stable": "#009E73",
 }
 
+# --- Phase F arms (PROTOCOL.md section 29.2) -----------------------------------
+# One fixed Okabe & Ito color per arm, in display order. Both oracle variants
+# (`koop-oracle-unit`, `koop-oracle-bounded`) share the `koop-oracle` slot: each
+# cell holds at most one of them.
+PHASEF_ARM_COLORS: dict[str, str] = {
+    "off": "#0072B2",
+    "koop-bounded": "#56B4E9",
+    "koop-unit": "#CC79A7",
+    "koop-oracle": "#009E73",
+    "ham": "#D55E00",
+    "ham-D": "#E69F00",
+}
+
 # Ink for anything that is not a data mark. Reference lines, thresholds and
 # annotations never wear a series color: identity belongs to the marks.
 INK_PRIMARY = "#1a1a19"

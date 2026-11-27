@@ -111,6 +111,14 @@ fig3:                     ## the three paired ON-OFF contrasts of e_h_gate
 figH:                     ## basis root: off / on-learned / on-oracle, P1-P3 paired contrasts
 	uv run python -m sld.viz.figH_basis_oracle
 
+# figPF -- PROTOCOL.md section 29.11, Phase F (results_phaseF_combined/).
+# Same reason as figH: the combined root is symlinks to gitignored results_*
+# roots, so `make figures` on a fresh clone would fail. Writes figPF1 (long
+# horizon), figPF2 (error growth), figPF3 (learned friction) to assets/.
+
+figPF:                    ## Phase F: long-horizon e_h, error growth, learned friction
+	uv run python -m sld.viz.figPF_phaseF
+
 figures: $(FIGURES)
 
 # Regenerate every shipped figure from the artifacts already on disk. This

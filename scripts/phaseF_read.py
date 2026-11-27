@@ -20,28 +20,11 @@ import yaml
 
 from sld.encoders.pretrain import load_frozen_representation, representation_digest
 from sld.experiments import protocol as P
+from sld.experiments.phasef_arms import arm_of
 from sld.experiments.factorial import _build_dataset_for
 from sld.experiments.gate import evaluate_free_rollout, load_run_double
 
 K_LONG = {"osc_c0": 346, "osc_c010": 346, "pend_z0": 301, "pend_z010": 301}
-
-
-def arm_of(cfg: dict) -> str:
-    """The 29.2 arm name of a run, from its own resolved config."""
-    fam = cfg["family"]
-    if fam == "mlp":
-        return "off-noVIC" if cfg.get("w_var", 1.0) == 0 and cfg.get("w_cov", 1.0) == 0 else "off"
-    if fam in ("ham", "ham_d"):
-        return {"ham": "ham", "ham_d": "ham-D"}[fam]
-    if fam.endswith("_k"):
-        bb = fam[: -len("_k")]
-        if cfg.get("lift") == "frozen":
-            return f"koop-oracle-{cfg.get('radius')}"
-        name = f"koop-{cfg.get('radius')}"
-        if cfg.get("w_var", 1.0) == 0 and cfg.get("w_cov", 1.0) == 0:
-            name += "-noVIC"
-        return name if bb == "mlp" else f"{bb}:{name}"
-    return fam
 
 
 def load_eval(base: Path, name: str) -> list[dict]:
