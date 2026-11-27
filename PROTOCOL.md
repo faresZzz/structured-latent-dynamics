@@ -44,17 +44,18 @@ declaration that preceded it.
 | you want | go to |
 |---|---|
 | whether structure helps, and by how much | **27.8.3** (paired contrast), qualified by **27.9** (what it covers, where it stops) |
-| whether the prior is even representable | **20** (planted `1.9e-15`, OLS `2.11e-08`, gradient ~200× away) |
-| why gradient descent does not reach it | **20.1** (four candidates eliminated; the 25-step closed rollout is the one that survives) |
+| whether the prior is even representable | **20** (planted `1.9e-15`, OLS `2.11e-08`, gradient descent ~200× above the `1e-3` threshold, ~5×10^6 above OLS: **29.12** item 1) |
+| why gradient descent does not reach it | **20.1** (four candidates eliminated; what remains is the training regime as a whole, the closed rollout being a candidate: **29.12** item 2) |
 | the diagnosis — basis versus coordinates | **26.0** (identity basis `1.0654` = 36 % of `‖A‖`; real Jordan basis `1.97e-15`) |
 | how far the results generalize, and where they stop | **25.6** (scope rule), **21.4** (the pendulum boundary, never crossed), **27.8.5** and **28.5** (per-root scope) |
 | the confounds, named by the author | **27.2** (rate ≠ backbone), **23.2** (why budget matching is suspended, not applied) |
 | what was withdrawn after measurement | **22** (withdrawal of 21.1), **26.0** (25.3's branch 1 refuted structurally), **11** (withdrawal of P1(b)) |
 | a defect found in a rule *after* scoring, and left standing | **27.8.4** and **27.8.5** |
-| what has been declared but never run | **28** (the oracle-basis root) |
+| which structure suits which dynamics (Phase F) | **29** (declared before any cell), **29.11** (what it returned) |
+| what has been declared but never run | nothing since **28** ran on 2026-08-19 (**28.7**; corrected 2026-11-27) |
 | how a run's identity is fixed | **12** (endpoint conventions), **19.4** (the gate artifact) |
 
-### The four eras of this file
+### The five eras of this file
 
 Sections are chronological and never rewritten, so the file has strata. Knowing which
 stratum you are in saves most of the confusion.
@@ -75,7 +76,10 @@ stratum you are in saves most of the confusion.
    `DampedPendulum` — and no later section crosses it.
 4. **Sections 23–28 — the oscillator era, where the result lives.** Six self-sufficient
    roots (**23**, **25**), their two dated precisions (**26**), the primary factorial
-   across backbones (**27**), and the basis root, declared and unrun (**28**).
+   across backbones (**27**), and the basis root (**28**, declared, then run on 2026-08-19: **28.7**).
+5. **Section 29 — Phase F (2026-11).** Koopman blocks against a Hamiltonian flow, with and
+   without learned friction, on oscillators and the pendulum; the VICReg control; the
+   audit's dated corrections (**29.12**).
 
 ### The nineteen amendments, one line each
 
@@ -5063,3 +5067,214 @@ Found while implementing 29.2–29.3; none moves a threshold, a prediction or a 
     cells are therefore trained on the Mac; the 25 Vast-trained ones are kept aside
     (`results_phaseF_vast1/`) and reported only as a platform comparison. The 85 oscillator
     cells all ran on the same rented machine, so their contrasts are single-platform.
+
+### 29.11 What Phase F returned (dated 2026-11-27)
+
+**Provenance.** 135 training cells, all complete, zero divergence: 85 oscillator cells (the
+grid, the oracle arms and 29.6's VICReg root) on one rented Linux CPU machine (Vast,
+Ryzen 9 8945HX; about 0.80 $ across the rentals of 2026-11-26), 50 pendulum cells on the
+author's Mac (29.10 item 12; training finished 2026-11-27 06:08, evaluation 06:09). Every
+number below is printed by `scripts/phaseF_read.py` into `results_phaseF/reading.md`, run on
+a base folder that links the rented oscillator roots and the Mac pendulum roots side by side
+(`results_phaseF_combined/`, symbolic links only, ignored by git like every `results_*`
+root), except where a paragraph names another source. No threshold, horizon, rule or
+prediction of 29.3–29.6 moved.
+
+**One rule is stated here, after the numbers, because 29.4 and 29.5 leave it unwritten.**
+PF1–PF5 are conjunctions of several contrasts. A prediction is reported **supported** iff
+every one of its contrasts is supported by 29.4's rule; **contradicted** iff at least one
+contrast returns the opposite verdict (the other arm beats, or the opposite collapse word);
+**indeterminate** otherwise. Every contrast is printed below, so a reader can apply another
+aggregation.
+
+#### 29.11.1 The five predictions
+
+| prediction | contrasts at `K_long` (seed-paired mean ± SE, signs) | verdict |
+|---|---|---|
+| PF1 oscillators `c = 0` | `ham` − `off` +1.132 ± 0.063 (5+/0−): **`off` beats `ham`**; `koop-unit` − `off` +1.263 ± 0.143 (5+/0−): **`off` beats `koop-unit`**; `koop-bounded` contracts (distance ratio 0.86) | **contradicted** |
+| PF2 oscillators `c = 0.1` | `koop-bounded` − `ham` −1.498 ± 0.206 (0+/5−); `koop-bounded` − `koop-unit` −1.106 ± 0.087 (0+/5−); `ham-D` − `ham` −1.924 ± 0.127 (0+/5−); energy drift `ham` 11.62 against `ham-D` 0.134, and positive on 5/5 seeds (see below) | **supported** |
+| PF3 pendulum `zeta = 0` | `ham` − `koop-bounded` −2.039 ± 0.916 (0+/5−); `ham` − `koop-unit` −4.886 ± 0.966 (0+/5−); `ham` − `off` −0.336 ± 0.301 (2+/3−): **indeterminate** | **indeterminate** |
+| PF4 pendulum `zeta = 0.1` | `ham-D` − `ham` −3.407 ± 0.197 (0+/5−); `ham-D` − `koop-bounded` −0.443 ± 0.130 (0+/5−); `ham-D` − `koop-unit` −3.112 ± 1.248 (0+/5−); `ham-D` − `off` +0.091 ± 0.150 (2+/3−): **indeterminate** | **indeterminate** |
+| PF5 collapse | `off` distance ratio 0.96 / 1.04 / 0.94 / 0.97 (osc `c = 0`, `c = 0.1`, pend `zeta = 0`, `0.1`): **contracts in no cell**; `ham` 1.00 / 2.14 / 1.04 / 8.93: does not contract in any cell (drifts in both damped cells) | **contradicted** |
+
+Per-seed differences of every contrast are in `results_phaseF/reading.json`.
+
+**PF2's sign clause.** 29.3 item 3 defines the drift as an absolute value, which cannot carry
+the sign PF2 names. The signed version, `mean (E(x_hat_K) - E(x_K)) / mean E(x_K)`, was
+computed on 2026-11-27 from the same checkpoints, evaluation set and rollouts (the rollout
+code unchanged, only the absolute value dropped): `ham` +8.92, +14.51, +14.27, +11.91, +8.41
+on seeds 0–4 (positive 5/5; the same five `e_h(346)` as the reading, to the printed digit);
+`ham-D` +0.006, +0.052, −0.029, −0.041, +0.034. `ham` keeps the energy the damped truth loses,
+as PF2 said.
+
+**29.5's sentences, applied.**
+- PF4 is indeterminate, so the sentence is: *learned friction did not make the Hamiltonian
+  arm the best predictor on the damped pendulum.* It beats every other structured arm on all
+  five seeds and does not separate from the free MLP (2+/3−).
+- "`ham` beats the Koopman arms in the oscillator cells too": **not triggered.** At `c = 0`,
+  `ham` − `koop-unit` is indeterminate (−0.131 ± 0.185, 2+/3−) and `koop-oracle-unit` beats
+  `ham` 5/5; at `c = 0.1`, `koop-bounded` beats `ham` 5/5.
+- "No structured arm beats `off` anywhere": **not triggered, by one arm in one cell.** Every
+  structured arm against `off` at `K_long`, seed-paired:
+
+| cell | arm − `off` (mean ± SE, seeds below 0) |
+|---|---|
+| osc `c = 0` | `koop-oracle-unit` **−0.165 ± 0.012 (5/5)**; `koop-bounded` +0.827 ± 0.149 (0/5); `ham-D` +0.958 ± 0.031 (0/5); `ham` +1.132 ± 0.063 (0/5); `koop-unit` +1.263 ± 0.143 (0/5) |
+| osc `c = 0.1` | `ham-D` +0.131 ± 0.025 (0/5); `koop-bounded` +0.557 ± 0.110 (0/5); `koop-unit` +1.663 ± 0.140 (0/5); `ham` +2.056 ± 0.138 (0/5) |
+| pend `zeta = 0` | `ham` −0.336 ± 0.301 (3/5); `ham-D` the same to three decimals (below); `koop-bounded` +1.703 ± 0.720 (0/5); `koop-unit` +4.550 ± 1.089 (0/5) |
+| pend `zeta = 0.1` | `ham-D` +0.091 ± 0.150 (3/5); `koop-bounded` +0.534 ± 0.189 (0/5); `koop-unit` +3.203 ± 1.209 (0/5); `ham` +3.498 ± 0.187 (0/5) |
+
+  (`koop-oracle-bounded` at `c = 0.1` is 28's arm re-run: `e_h(346)` 0.223 against `off`'s
+  0.122.) **The sentence this table allows, and no stronger one:** at `K_long`, no arm that
+  has to learn its structure beats the free MLP in any of the four cells; the only arm that
+  does is the Koopman arm handed the true basis, on the undamped oscillators.
+
+#### 29.11.2 Arm means, `e_h(K_long)` over five seeds, and the positive control
+
+Positive control (12's gate, reported, never used for eligibility) in brackets as seeds
+`learns`/5.
+
+| arm | osc `c = 0` (346) | osc `c = 0.1` (346) | pend `zeta = 0` (301) | pend `zeta = 0.1` (301) |
+|---|---|---|---|---|
+| `off` | 0.225 [5] | 0.122 [5] | 1.858 [3] | 0.633 [5] |
+| `koop-bounded` | 1.052 [0] | 0.679 [0] | 3.562 [0] | 1.168 [0] |
+| `koop-unit` | 1.488 [0] | 1.785 [0] | 6.408 [0] | 3.837 [0] |
+| `koop-oracle-*` | 0.060 [5] (`unit`) | 0.223 [5] (`bounded`) | — | — |
+| `ham` | 1.357 [5] | 2.178 [4] | 1.522 [4] | 4.132 [0] |
+| `ham-D` | 1.182 [5] | 0.253 [5] | 1.522 [4] | 0.724 [3] |
+
+**`off` fails the positive control on two pendulum seeds** (`zeta = 0`, seeds 1 and 3,
+`does_not_learn`); the cell is read anyway, as 29.5 requires, and its failure is printed here.
+The learned Koopman arms fail the gate on every seed of every cell (0/20 per arm), as the
+learned-basis arm did in 27 and 28.
+
+**The pre-grid pendulum gate check of 29.5 is not recorded as a separate step.** The grid
+was launched in full; no run of one seed of `off` and `ham` per pendulum cell, read before
+the rest, is logged. What that check would have read is known now: `off` seed 0 `learns` on
+both pendulum cells, so it would not have stopped the grid. This is a procedural omission,
+reported as one; no threshold was involved.
+
+**`ham-D` equals `ham` on the undamped pendulum, by learning `D = 0`.** Its learned `L` is
+below 1e-39 in absolute value on all five seeds; `e_h(301)` differs from `ham`'s by at most 4e-4.
+
+#### 29.11.3 Observed, not predicted: the friction arm recovers the true friction
+
+The eigenvalues of the learned `D = L L^T`, read from the checkpoints on 2026-11-27, against
+the true linear friction of each system (`p` = velocity in both):
+- oscillators `c = 0.1` (truth `c / m = 0.1` on both masses): eigenvalues between 0.095 and
+  0.104 on all five seeds;
+- oscillators `c = 0` (truth 0): between 0.001 and 0.011;
+- pendulum `zeta = 0.1` (truth `2 zeta omega0 = 0.626`): 0.604, 0.600, 0.584, 0.401, 0.233 on
+  seeds 0–4. The two seeds that under-estimate it are the two where `ham-D` is worse than `off`
+  (+0.246, +0.612) and fails the gate;
+- pendulum `zeta = 0` (truth 0): 0.000.
+No prediction named this; it is reported as an observation, five seeds per cell.
+
+#### 29.11.4 Platform (29.10 items 11–12)
+
+- **Oscillators.** The ten re-runs of 27's `mlp` `off` and `on` cells on the rented machine
+  match 27's `e_H` within 1.65e-3 relative at worst (seed 2 of `off`); 29.10 item 11's bar is
+  1e-3, so **the platform is not equivalent**, and that is printed beside every oscillator
+  verdict. 29.6's five `off-noVIC` determinism cells reproduce the rented `off` cells to the printed digit.
+  Every oscillator contrast is between cells trained on that one machine.
+- **Pendulum.** All 50 cells on the Mac. The 25 cells the first rental had finished were
+  evaluated on 2026-11-27 on the same evaluation sets, as a platform comparison only: against
+  the Mac cells of the same configuration, `e_h(301)` agrees within 1e-3 relative on 17 of 25
+  (median 1e-6), the worst being 8.9 % (`off`, `zeta = 0`, seed 2); `e_h(25)` within 2.3 %;
+  the gate verdict is the same on 25 of 25. Long free rollouts amplify last-bit differences;
+  this is why 29.10 item 12 kept one platform per contrast.
+
+#### 29.11.5 29.7: the 30 checkpoints of 27 on the new evaluation set (oscillators `c = 0.1`)
+
+Medians over five seeds at `K = 346` (distance ratio, Jacobian volume ratio), gate in brackets:
+
+| backbone | arm | `e_h(346)` | distance | volume | per seed |
+|---|---|---|---|---|---|
+| `mlp` | `off` [5/5] | 0.106 | 1.04 | 0.97 | no contraction on any seed |
+| `mlp` | `on` [0/5] | 0.596 | 1.11 | 0.82 | loses volume on 5/5 (0.72–0.94) |
+| `transformer` | `off` [5/5] | 1.98 | 0.73 | 0.37 | **contracts on 3 seeds** (distance 0.73, 0.64, 0.41), **explodes on 2** (`e_h` 1e10, 5e20) |
+| `transformer` | `on` [0/5] | 0.787 | 1.06 | 0.65 | distance below 0.9 on two seeds (0.87, 0.35) |
+| `min_ssm` | `off` | — | — | — | diverges on 5/5 |
+| `ssm` | `on` [0/5] | 47.1 (mean) | 1.23 (mean) | — | see the CSV |
+
+Source: `results_phaseF/primary_factorial_eval.csv` (all 30 rows). 29.7's expectation, taken
+from LeHami's Table 1, that unstructured predictors contract at long horizons, **holds for
+the transformer on 3 of 5 seeds and not for the MLP**, which is also what PF5 found on the
+four Phase F cells.
+
+#### 29.11.6 The linear symplectic reference (29.3 item 4, 29.10 item 7)
+
+Fitted on 2026-11-26 before any training cell (`results_phaseF/symplectic_reference.json`,
+`M^T J M = J` to 2.2e-16): `e_h` 0.074 / 0.164 / **0.634** at `K` = 25 / 70 / 346; distance
+ratio 1.91, volume ratio 2.38, energy drift 2.63 at 346. **The volume ratio is a check of the
+measure:** a map with `det = 1` against a truth whose volume shrinks by `e^{-2c t}` gives
+`e^{2 c t / 4} = e^{0.1 x 17.3 / 2}`, i.e. 2.38 at `t = 17.3`, which is printed; `ham`'s
+volume ratio in the same cell is 2.375, as `det = 1` requires. As a reference curve, not a
+floor: `off` (0.122), `koop-oracle-bounded` (0.223), `ham-D` (0.253) and `koop-bounded`
+(0.679 — above it) against 0.634; `ham` (2.178) and `koop-unit` (1.785) are far above it.
+
+#### 29.11.7 29.6: VICReg
+
+`koop-bounded` without VICReg against 27's `off`, `e_H` on 27's test split: `mlp` +0.119 ±
+0.046 (4+/1−), `transformer` +0.173 ± 0.013 (5+/0−). **27's headline stands on both
+backbones**; it is not confounded by VICReg. The share of 27's penalty removed by dropping
+VICReg is −0.65 ± 1.22 (`mlp`) and 0.08 ± 0.23 (`transformer`): on neither backbone does
+VICReg account for the penalty, and on the MLP it does not separate from zero.
+
+#### 29.11.8 What Phase F establishes, and what it does not
+
+- **Within the structured arms, the ordering follows 29.1's argument.** Where volume is lost
+  (both damped cells), the two arms that cannot lose it (`ham`, `koop-unit`) are the worst and
+  drift; adding learned friction repairs the Hamiltonian arm on every seed of both damped
+  cells, and the friction it learns is the true one on the oscillators. On the pendulum,
+  where the Koopman class is only an approximation, the Hamiltonian arms beat both learned
+  Koopman arms on every seed.
+- **Against the free MLP, structure does not win once it has to be learned**: 29.11.1's table.
+  The one win is the Koopman arm with the closed-form basis on the undamped oscillators.
+- **It does not establish** anything about images, learned encoders, planning, other model
+  sizes or data sizes (29.8), nor anything about LeHami's pixel setting. Five seeds per arm;
+  "indeterminate" is not "equal".
+
+### 29.12 Dated corrections to earlier text, from the repository audit of 2026-11-26 (dated 2026-11-27)
+
+Earlier sections are a record and are not rewritten. Where the audit found one of their
+sentences wrong, the correction is written here, with the source that settles it; README and
+FINDINGS carry the corrected sentence, dated. No number of any result moves.
+
+1. **"About 200×" in 20.1 (and the reading map) is relative to the threshold, not to least
+   squares.** 20.0's medians are `0.112` (spectral) and `0.198` (action) against the `1e-3`
+   threshold, i.e. 112× and 198× above it. Against least squares on the same split (spectral
+   `2.11e-08`), the spectral gap is `0.112 / 2.11e-08 ≈ 5.3e6`. 20.1's sentence "roughly 200x
+   worse than one ordinary least squares finds" should read "110 to 200× above the
+   pre-registered threshold, about 5×10^6 above least squares". `figA_d3_exactness.py`
+   already said so.
+2. **20.1 does not isolate the 25-step closed rollout.** Its four checks eliminate the data,
+   the architecture, the budget and over-parameterised state-dependence; what remains is the
+   declared training regime as a whole (AdamW, `lr = 1e-3`, 8000 updates, the latent loss with
+   `h_fr = 25`). The reading map's line "the 25-step closed rollout is the one that survives",
+   and FINDINGS' sentences that the closed rollout "alone" opens "a gap of order 1.8e13" and
+   that Adam "reaches 1e-16 on the one-step objective", rest only on cells of notebook 04
+   marked illustrative, whose own text calls them a testable candidate, not a proof, and whose
+   outputs are not stored. The closed multi-step rollout is a **candidate, not demonstrated**.
+3. **The reading map's "declared and unrun (28)"** was true when written; 28 ran on
+   2026-08-19 (28.7).
+4. **27.1's `step_subsample = 1.0`.** When `mu_j = 0`, the trainer rewrites the key to its
+   default 0.25 before hashing, so every run directory of 23–29 records 0.25. The key is
+   inert at `mu_j = 0` (the penalty it subsamples is never computed); no run is affected.
+   The YAML lines are left as they are, because removing them must be checked against every
+   `config_hash`.
+5. **`audit.json`** in each run directory is always `{}`: no code reads it; it is kept because
+   the list of required artifacts names it. The trainer's docstring now says so.
+6. **"The on−off contrast carries no confound"** (README, FINDINGS) was written before 29.6
+   found that VICReg acts on the structured arm's learned lift and not on `off`'s frozen one.
+   29.11.7 measured it: the contrast keeps its sign on both backbones without VICReg. The
+   sentence is kept with that measurement beside it.
+7. **Counts.** The protocol has 29 sections and 19 amendments; the test suite collects 1 193
+   tests on 2026-11-27 (after the audit removed four dead modules with their tests, and with
+   the 16 tests of the Phase F figures); three
+   conclusions were withdrawn after measurement (11, 22, 26.0's refutation of 25.3's branch 1),
+   not two; only the figures of 27 and 28 (`fig1`–`fig3`, `figH`) carry a CSV and a hash in
+   `assets/`, `figA`–`figG` do not.
+8. **"Converted one supported relation into nine"** (FINDINGS §6): 27.8.1's one decided
+   relation is `contradicted`, not supported; 27.8.4's repaired rule would have made all nine
+   `contradicted`.

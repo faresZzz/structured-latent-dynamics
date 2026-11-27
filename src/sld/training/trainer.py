@@ -1033,8 +1033,9 @@ class Trainer:
         Returns the REGLES section 6 public contract:
         ``{"model", "history", "metrics", "paths"}``. Writes artifacts to
         ``self.run_dir``: ``config.yaml``, ``metrics.csv``, ``ckpt.pt``,
-        ``audit.json`` (placeholder ``{}``, filled by the Wave 4 audit
-        offline), ``figs/`` (empty). Any nonfinite train/val loss ABORTS
+        ``audit.json`` (always ``{}``: no code reads it; it is kept only
+        because ``factorial._REQUIRED_ARTIFACTS`` lists it, so existing run
+        directories stay complete), ``figs/`` (empty). Any nonfinite train/val loss ABORTS
         the run with ``RuntimeError`` (finite-metrics law: NaN is a bug,
         never a result) -- no SUCCESS artifact (``ckpt.pt``, ``audit.json``,
         ``run_complete.json``) is written for an aborted run, and the
