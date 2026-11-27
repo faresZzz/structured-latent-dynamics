@@ -1027,8 +1027,8 @@ class Trainer:
         mutated out-of-band without touching ``meta`` are outside it (the
         replay contract in ``sld.data`` is what ties spec to arrays).
         Encoder scope at v0: FRAME encoder only; the windowed-observation
-        data path (sliding windows feeding ``WindowMLPEncoder``) arrives
-        with Wave 6 and is NOT wired here.
+        data path (a windowed encoder, planned for Wave 6) was never wired
+        and was removed in the 2026-11 audit.
 
         Returns the REGLES section 6 public contract:
         ``{"model", "history", "metrics", "paths"}``. Writes artifacts to

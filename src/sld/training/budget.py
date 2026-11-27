@@ -30,7 +30,6 @@ from torch import nn
 from sld.predictors.koopman_ssm import KoopmanSSMPredictor
 from sld.predictors.min_ssm import SelectiveSSMContextBackbone, SelectiveSSMPredictor
 from sld.predictors.mlp import MLPContextBackbone, MLPPredictor
-from sld.predictors.hamiltonian import HamiltonianPredictor
 from sld.predictors.registry import HAMILTONIAN_FAMILIES, STRUCTURED_FAMILIES, _FAMILY_CONSTRUCTORS
 from sld.predictors.structured import StructuredPredictor
 from sld.predictors.transformer import (

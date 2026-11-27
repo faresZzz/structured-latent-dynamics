@@ -234,6 +234,19 @@ def test_the_primary_factorial_s_mlp_cells_pin_real_run_directories(tmp_path):
     save_frozen_representation(artifact, scratch)
     artifact = load_frozen_representation(scratch)
 
+    # PROTOCOL 29.10 items 9-10 (2026-11-26): the rebuilt artifact equals the stored one only
+    # to the last bits of its least-squares readout (Accelerate after a macOS update), and its
+    # digest hashes raw float bytes. So the literal identities are pinned with the artifact
+    # production actually used, and the rebuild is checked against it numerically.
+    stored_path = (RESULTS_PRIMARY_FACTORIAL / "primary_factorial" / "representations"
+                   / "CoupledOscillators__OURegime__3cb3e669.pt")
+    if not stored_path.exists():
+        pytest.skip("results_primary_factorial/ pruned: the stored artifact is not on disk")
+    stored = load_frozen_representation(stored_path)
+    np.testing.assert_allclose(artifact.readout.W, stored.readout.W, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(artifact.sigma_train, stored.sigma_train, rtol=0, atol=0)
+    artifact = stored
+
     expected_hash = {"off": "7b73e3d6", "on": "d12ac614"}
     for label, cell in (("off", off_cell), ("on", on_cell)):
         trainer = Trainer(dict(cell["config"]), representation=artifact)

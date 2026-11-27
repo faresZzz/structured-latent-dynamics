@@ -249,7 +249,9 @@ def test_mutant_nonzero_alpha_is_detected_by_the_unit_check(monkeypatch) -> None
 
 @pytest.mark.parametrize("builder", BUILDERS)
 def test_unit_radius_keeps_the_parameter_count_of_bounded(builder) -> None:
-    n = lambda m: sum(p.numel() for p in m.parameters())
+    def n(m):
+        return sum(p.numel() for p in m.parameters())
+
     unit = builder(d_z=4, d_u=1, delta=DELTA, r=2, width=32, radius="unit")
     bounded = builder(d_z=4, d_u=1, delta=DELTA, r=2, width=32, radius="bounded")
     assert n(unit) == n(bounded)

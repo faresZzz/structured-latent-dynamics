@@ -1,8 +1,8 @@
 """Per-frame MLP encoder: maps ONE observation frame to a latent z.
 
 Markovian-observation baseline: assumes a single frame carries enough
-information to determine the latent state (no partial observability). See
-``window_mlp`` for the windowed variant used when that assumption fails.
+information to determine the latent state (no partial observability). A windowed
+variant was planned (Wave 6) and never wired; it was removed in the 2026-11 audit.
 """
 
 from __future__ import annotations

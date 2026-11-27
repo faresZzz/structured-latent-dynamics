@@ -9,8 +9,6 @@ and loads its saved weights, it never receives a model handed to it live.
 from __future__ import annotations
 
 import csv
-import hashlib
-import json
 from pathlib import Path
 
 import torch
@@ -107,8 +105,9 @@ def data_hash_of(meta: dict) -> str:
     reimplemented) so the run-dir naming recipe never drifts between the
     ``Trainer`` that wrote a run and the ``viz`` that reads it back.
     """
-    meta = {k: v for k, v in meta.items() if k != "paths"}
-    return hashlib.sha1(json.dumps(meta, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:8]
+    from sld.training.trainer import data_fingerprint  # one implementation (audit 2026-11, item 10)
+
+    return data_fingerprint({"meta": meta})
 
 
 def check_run_matches_dataset(run_dir: str | Path, dataset_meta: dict) -> None:

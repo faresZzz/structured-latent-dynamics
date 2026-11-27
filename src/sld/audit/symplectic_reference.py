@@ -14,8 +14,8 @@ import torch
 
 
 def poisson_J(n_dof: int) -> torch.Tensor:
-    I, Z = torch.eye(n_dof, dtype=torch.float64), torch.zeros(n_dof, n_dof, dtype=torch.float64)
-    return torch.cat([torch.cat([Z, I], 1), torch.cat([-I, Z], 1)], 0)
+    eye, Z = torch.eye(n_dof, dtype=torch.float64), torch.zeros(n_dof, n_dof, dtype=torch.float64)
+    return torch.cat([torch.cat([Z, eye], 1), torch.cat([-eye, Z], 1)], 0)
 
 
 def symplectic_M(G: torch.Tensor) -> torch.Tensor:

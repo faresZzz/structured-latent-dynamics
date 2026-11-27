@@ -5,8 +5,8 @@ CONFIGS := src/sld/experiments/configs
 # `encoder_axis` and `koopman_ablations` were declared here and never written,
 # so `grid-core` could not run. Lorenz in particular is not wired: it is absent
 # from experiments.factorial._SYSTEMS and is autonomous (action_dim = 0), which
-# the action-conditioned stack does not carry. It is the declared NEXT system,
-# not a silently missing one.
+# the action-conditioned stack does not carry. Both were removed in the 2026-11
+# audit (implemented, never measured, imported by nothing but their own tests).
 CORE_CONFIGS := pendulum_core_partial
 
 # --- Bootstrap ------------------------------------------------------------

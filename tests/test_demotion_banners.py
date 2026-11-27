@@ -13,7 +13,6 @@ MARKER = "SECONDARY -- not primary thesis"
 # (une liste + une boucle suffit, REGLES: pas de framework/fixture generique)
 DEMOTED_FILES = [
     REPO_ROOT / "src/sld/objectives/jac_reg.py",
-    REPO_ROOT / "src/sld/objectives/spectral_reg.py",
     REPO_ROOT / "src/sld/viz/fig2_spectrum.py",
     REPO_ROOT / "src/sld/audit/spectral.py",
     REPO_ROOT / "src/sld/audit/jacobian.py",
