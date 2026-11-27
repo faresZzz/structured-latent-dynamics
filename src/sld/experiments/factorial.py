@@ -37,6 +37,7 @@ import json
 import math
 import os
 import time
+import uuid
 from pathlib import Path
 
 import yaml
@@ -1037,7 +1038,9 @@ def _write_index(results_root: Path, exp_name: str, cells: list[dict]) -> None:
     index_dir = results_root / exp_name
     index_dir.mkdir(parents=True, exist_ok=True)
     final_path = index_dir / "index.csv"
-    tmp_path = final_path.with_name(final_path.name + ".tmp")
+    # one temp name per writer: a shared ".tmp" let one shard's os.replace consume
+    # another shard's temp file (FileNotFoundError, PROTOCOL 29.10 item 12)
+    tmp_path = final_path.with_name(f"{final_path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
     with open(tmp_path, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["run_dir", "regime", "family", "structure", "seed", "status", "final_val_loss"])

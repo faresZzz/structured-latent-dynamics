@@ -56,7 +56,6 @@ papers/
 .venv/
 venv/
 *.egg-info/
-uv.lock
 env/
 __pycache__/
 *.py[cod]
@@ -86,7 +85,6 @@ Thumbs.db
 AGENTS.md
 AGENT.md
 CLAUDE.md
-REGLES.md
 # --- Run artifacts (never committed; assets/ holds the final figures) ---
 /results*/
 
@@ -108,3 +106,5 @@ RUNBOOK.md
 
 # Cimetiere local : le pont device ne peut pas supprimer, il deplace ici.
 /_to_delete/
+.gstack/
+.hypothesis/

@@ -1667,7 +1667,8 @@ def test_index_write_uses_atomic_replace(tmp_path, monkeypatch):
     print(f"[factorial] os.replace calls landing on index.csv: {index_calls}")
     assert len(index_calls) >= 1
     src, dst = index_calls[-1]
-    assert src.name == "index.csv.tmp"
+    # one temp file per writer, in the same directory (PROTOCOL 29.10 item 12)
+    assert src.name.startswith("index.csv.") and src.name.endswith(".tmp") and src.parent == dst.parent
     assert src.parent == dst.parent  # same directory -- same filesystem, atomic on POSIX
 
 
@@ -2391,7 +2392,8 @@ def test_load_or_build_representation_save_path_is_atomic_replace(tmp_path, monk
     assert len(calls) == 1
     src, dst = calls[0]
     assert dst == path
-    assert src.name == path.name + ".tmp"
+    # one temp file per writer (PROTOCOL 29.10 item 12), same directory
+    assert src.name.startswith(path.name + ".") and src.name.endswith(".tmp")
     assert src.parent == dst.parent  # same directory -- same filesystem, atomic on POSIX
 
 
@@ -2493,3 +2495,35 @@ def test_cell_stratum_mismatch_against_loaded_artifact_refused_before_first_batc
     )
     with pytest.raises(ValueError, match="stratum mismatch"):
         _preflight_resolve_and_check_collisions(cells, datasets, {"ou": wrong_artifact})
+
+
+def _interleaved_index_write(tmp_path, monkeypatch, shared_name):
+    """Two shards regenerating index.csv at the same moment: the second one runs to completion
+    between the first one's temp write and its os.replace (PROTOCOL 29.10 item 12)."""
+    import sld.experiments.factorial as fm
+
+    real_replace, state = fm.os.replace, {"nested": False}
+    if shared_name:  # mutant: the pre-fix shared temp name
+        monkeypatch.setattr(fm.uuid, "uuid4", lambda: type("U", (), {"hex": "shared"})())
+        monkeypatch.setattr(fm.os, "getpid", lambda: 0)
+
+    def replace_after_the_other_shard(src, dst):
+        if not state["nested"]:
+            state["nested"] = True
+            fm._write_index(tmp_path, "exp", [])
+        real_replace(src, dst)
+
+    monkeypatch.setattr(fm.os, "replace", replace_after_the_other_shard)
+    (tmp_path / "exp").mkdir()
+    fm._write_index(tmp_path, "exp", [])
+    return tmp_path / "exp" / "index.csv"
+
+
+def test_concurrent_index_writers_both_succeed(tmp_path, monkeypatch):
+    assert _interleaved_index_write(tmp_path, monkeypatch, shared_name=False).exists()
+    assert not list((tmp_path / "exp").glob("*.tmp"))
+
+
+def test_a_shared_index_temp_name_loses_the_race(tmp_path, monkeypatch):
+    with pytest.raises(FileNotFoundError):
+        _interleaved_index_write(tmp_path, monkeypatch, shared_name=True)
