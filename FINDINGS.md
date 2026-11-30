@@ -89,7 +89,7 @@ Positive means structure *costs*. It costs on the MLP backbone and on the transf
 
 **The `ssm` column is reported and not counted.** Its mean is set by a single seed contributing `+1.2141` against a median of `+0.0016`; two of its five differences sit within `1e-3` of zero. Both of its arms fail the arm-neutral lower bound — `ssm_k` on 5/5 seeds, `min_ssm` on 3/5 — so the column compares two arms neither of which reliably left the trivial baseline. The protocol declared this risk in writing *before* the runs ([§27.6](PROTOCOL.md)) and the outcome is published as measured ([§27.9](PROTOCOL.md)). **What this root establishes is that the negative generalizes across two backbones; the third is uninformative for a pre-declared reason.**
 
-This is not an isolated measurement. Six earlier roots, 164 further cells, put the same sign under variation:
+This is not an isolated measurement. Six earlier roots, 171 further completed cells (184 launched, 13 diverged), put the same sign under variation:
 
 - **sample size** — structure loses at `n = 8`, `32` and `256` ([§23.5](PROTOCOL.md));
 - **prior misspecification** — it loses at every level of a closed-form spectral axis `δ(c)` from `0.000` to `1.029` ([§23.7](PROTOCOL.md));
@@ -189,7 +189,7 @@ Opening it required overriding a ceiling that a previous section had declared fi
 | PF2: on damped oscillators, `koop-bounded` beats `ham` and `koop-unit`, `ham-D` beats `ham`, and `ham` gains energy the truth loses | **supported**, 5/5 seeds on every contrast |
 | PF3: on the undamped pendulum, `ham` beats `koop-bounded`, `koop-unit` and `off` | **indeterminate**: it beats both Koopman arms 5/5, and is better than `off` on 3 seeds, worse on 2 |
 | PF4: on the damped pendulum, `ham-D` beats every other arm | **indeterminate**: it beats `ham`, `koop-bounded` and `koop-unit` 5/5, and is better than `off` on 3 seeds, worse on 2 |
-| PF5: `off` contracts in every cell, `ham` in none | **contradicted**: `off` contracts in no cell |
+| PF5: `off` contracts in every cell, `ham` in none | **indeterminate**: `off` contracts in no cell, but drifts in none either (ratios 0.94 to 1.04); `ham` contracts in none (corrected 2026-11-30, was printed "contradicted") |
 
 The sentence PF4's outcome must carry, as §29.5 wrote it: *learned friction did not make the Hamiltonian arm the best predictor on the damped pendulum.*
 
@@ -231,3 +231,24 @@ The figures of the primary factorial (`fig1`–`fig3`), the oracle root (`figH`)
 ## Corrections (2026-11-27)
 
 A repository audit on 2026-11-26 checked every sentence of this document against its source. These sentences were corrected, each with its source in [PROTOCOL §29.12](PROTOCOL.md): gradient descent's distance from least squares (§3, Summary: about 5×10^6, not 200×; 110 to 200× is the distance to the threshold); the mechanism of §5 (a candidate, not an isolated cause; the `1e-16` and `1.8e13` figures removed); "one supported relation" (§6: the one decided relation is contradicted); the counts of sections, amendments, withdrawn conclusions and tests (§11, §12); which figures carry a CSV (§12); and "no confound" (Summary), which now carries the VICReg measurement of §10.
+
+## Corrections (2026-11-30)
+
+A second audit on 2026-11-30 recomputed every verdict from the result files (`scripts/verify_verdicts.py`, 363 checks,
+all in agreement on the files) and found four points of text, dated in [PROTOCOL §29.13](PROTOCOL.md):
+
+- **The earlier roots count 171 completed cells, not 164** (§4). 164 is the cells launched in the five `mlp` roots;
+  the six roots launched 184 cells, of which 171 completed and 13 diverged.
+- **PF5 is indeterminate, not contradicted** (§10). The aggregation rule of §29.11, written after the numbers, calls a
+  prediction contradicted only when a contrast returns the opposite word. `off` reads "neither" in every cell
+  (distance ratios 0.94 to 1.04), which is not "drifts". Phase F is therefore 1 supported, 1 contradicted,
+  3 indeterminate. The aggregation rule itself was written after the numbers; every contrast is printed so another
+  rule can be applied.
+- **Two commit titles say more than the data.** Commit 38829d1 ("30/30") means 30 cells completed with zero
+  divergence; 20 of those 30 runs do not pass the gate's positive control (§6). Commit ae87b14 ("P1 répliqué") is the
+  same computation re-run on the same checkpoints (per-seed differences equal to 5e-5): a determinism check, not an
+  independent replication.
+- **The result files are now checkable from a clone.** The 236 files that carry the verdicts (1.4 MB) are in
+  `evidence/` (list in `evidence/verdict_files.txt`); `scripts/verify_verdicts.py --root evidence/files` recomputes
+  them in a few seconds and exits non-zero on any mismatch. The Phase F reading script has tests in both directions
+  (`tests/test_phaseF_read.py`).

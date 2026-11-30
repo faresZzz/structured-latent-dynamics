@@ -1,0 +1,47 @@
+batch_episodes: 8
+d_u: 1
+d_x: 4
+d_z: 4
+delta: 0.05
+encoder_hidden: []
+epochs: 8000
+exp_name: basis_root
+family: mlp_k
+grad_clip: 100
+h_fr: 25
+k_probes: 2
+lambda_c: 0.0
+lift: frozen
+lr: 0.001
+mu_j: 0.0
+psi_matrix:
+- - 1.1904593427464641e-16
+  - 2.2580015396627155e-16
+  - -0.6293606894554686
+  - 1.0183269867220146
+- - 0.9568600283595341
+  - -1.5482320483619134
+  - 0.020720073318874894
+  - -0.03352578287932911
+- - 2.5583209179248577e-16
+  - -1.2095277550369865e-16
+  - 1.1537668091260325
+  - 0.7130671031313999
+- - -1.260454339376832
+  - -0.7790036230021764
+  - -0.05291655436826805
+  - -0.03270422916712154
+r: 2
+radius: bounded
+representation_digest: 3bce9e2640892d892af39fffa8f99099de4ea603
+seed: 4
+step_subsample: 0.25
+stratum_regime: OURegime
+stratum_system: CoupledOscillators
+target_params: 10000
+tau_ema: 0.99
+w_cov: 1.0
+w_fr: 1.0
+w_tf: 1.0
+w_var: 1.0
+weight_decay: 0.0

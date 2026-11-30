@@ -1,0 +1,47 @@
+batch_episodes: 8
+d_u: 1
+d_x: 4
+d_z: 4
+delta: 0.05
+encoder_hidden: []
+epochs: 8000
+exp_name: phaseF_oscillators_oracle
+family: mlp_k
+grad_clip: 100
+h_fr: 25
+k_probes: 2
+lambda_c: 0.0
+lift: frozen
+lr: 0.001
+mu_j: 0.0
+psi_matrix:
+- - -0.8506508083520399
+  - -0.5257311121191335
+  - 0.0
+  - 0.0
+- - 0.0
+  - 0.0
+  - 0.7794684420108913
+  - 0.4817379903206571
+- - -0.5257311121191335
+  - 0.8506508083520399
+  - 0.0
+  - 0.0
+- - 0.0
+  - 0.0
+  - 0.3459792987764457
+  - -0.5598062648241442
+r: 2
+radius: unit
+representation_digest: a320e618361361a48b83c58acf3995bafc5e265e
+seed: 4
+step_subsample: 0.25
+stratum_regime: OURegime
+stratum_system: CoupledOscillators
+target_params: 10000
+tau_ema: 0.99
+w_cov: 1.0
+w_fr: 1.0
+w_tf: 1.0
+w_var: 1.0
+weight_decay: 0.0

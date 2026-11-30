@@ -98,8 +98,8 @@ mechanism; it is not sufficient to reverse the sign.
 **Phase F: no structure that has to be learned beats the free MLP at long horizons.**
 Four cells (oscillators and pendulum, each without and with damping), six arms, five
 seeds, free rollouts of three slow periods (300 to 350 steps). Of five predictions
-written before the runs, one is supported, two are contradicted and two are
-indeterminate. The only arm that beats the free MLP anywhere is the Koopman arm handed
+written before the runs, one is supported, one is contradicted and three are
+indeterminate (PF5 corrected from "contradicted" on 2026-11-30, PROTOCOL 29.13). The only arm that beats the free MLP anywhere is the Koopman arm handed
 the true basis, on the undamped oscillators. Among the structured arms, the ordering
 follows each structure's assumption: where the dynamics lose volume, the two arms that
 cannot (a pure Hamiltonian flow, Koopman blocks of radius one) are the worst; learned

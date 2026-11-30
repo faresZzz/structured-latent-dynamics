@@ -5278,3 +5278,22 @@ FINDINGS carry the corrected sentence, dated. No number of any result moves.
 8. **"Converted one supported relation into nine"** (FINDINGS §6): 27.8.1's one decided
    relation is `contradicted`, not supported; 27.8.4's repaired rule would have made all nine
    `contradicted`.
+
+### 29.13 Dated corrections from the audit of 2026-11-30 (dated 2026-11-30)
+
+No threshold, rule or prediction moves. Each point below corrects a sentence against the result files, recomputed by
+`scripts/verify_verdicts.py` (363 checks).
+
+1. **PF5 (29.11.1) is indeterminate, not contradicted.** By the aggregation rule stated in 29.11 (after the numbers),
+   a contrast is contradicted only by the opposite verdict or the opposite collapse word. `off` reads "neither" in all
+   four cells (0.96, 1.04, 0.94, 0.97), which is not the opposite of "contracts"; `ham` contracts in no cell
+   (supported). PF5 is therefore **indeterminate**, and Phase F reads 1 supported, 1 contradicted, 3 indeterminate.
+   The same literal reading leaves PF1 contradicted (two `off` wins).
+2. **"Six earlier roots, 164 cells"** (FINDINGS §4; also 27.0): 164 is the five `mlp` roots' launched cells. The six
+   roots launched 184 cells; 171 completed, 13 diverged (`index.csv` of each root, cross-checked against
+   `run_complete.json` and `failure.json`).
+3. **Commit titles.** 38829d1 "30/30": 30 cells complete, 0 divergence; 20 of the 30 runs have gate verdict
+   `does_not_learn` (27.8, FINDINGS §6). ae87b14 "P1 répliqué": P1's per-seed differences equal 27's `mlp` contrasts
+   within 5e-5, i.e. a determinism check on the same checkpoints, not a replication.
+4. **Evidence in git.** The 236 verdict-bearing result files (`evidence/verdict_files.txt`) are committed under
+   `evidence/files/`; `results_*` roots stay ignored.
