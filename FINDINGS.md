@@ -248,7 +248,8 @@ all in agreement on the files) and found four points of text, dated in [PROTOCOL
   divergence; 20 of those 30 runs do not pass the gate's positive control (§6). Commit ae87b14 ("P1 répliqué") is the
   same computation re-run on the same checkpoints (per-seed differences equal to 5e-5): a determinism check, not an
   independent replication.
-- **The result files are now checkable from a clone.** The 236 files that carry the verdicts (1.4 MB) are in
-  `evidence/` (list in `evidence/verdict_files.txt`); `scripts/verify_verdicts.py --root evidence/files` recomputes
+- **The result files are now checkable from a clone.** The 208 files that carry the verdicts, apart from model
+  weights, are in `evidence/` (list in `evidence/verdict_files.txt`; the 28 weights needed for the platform rule and
+  the VICReg control are kept off-machine); `scripts/verify_verdicts.py --root evidence/files` recomputes
   them in a few seconds and exits non-zero on any mismatch. The Phase F reading script has tests in both directions
   (`tests/test_phaseF_read.py`).

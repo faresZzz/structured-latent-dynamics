@@ -5295,5 +5295,6 @@ No threshold, rule or prediction moves. Each point below corrects a sentence aga
 3. **Commit titles.** 38829d1 "30/30": 30 cells complete, 0 divergence; 20 of the 30 runs have gate verdict
    `does_not_learn` (27.8, FINDINGS §6). ae87b14 "P1 répliqué": P1's per-seed differences equal 27's `mlp` contrasts
    within 5e-5, i.e. a determinism check on the same checkpoints, not a replication.
-4. **Evidence in git.** The 236 verdict-bearing result files (`evidence/verdict_files.txt`) are committed under
-   `evidence/files/`; `results_*` roots stay ignored.
+4. **Evidence in git.** The 236 verdict-bearing result files (`evidence/verdict_files.txt`) are under
+   `evidence/files/`; the 208 that are not model weights are committed, the 28 `*.pt` live in an off-machine copy
+   (needed only for the platform rule and the VICReg control). `results_*` roots stay ignored.

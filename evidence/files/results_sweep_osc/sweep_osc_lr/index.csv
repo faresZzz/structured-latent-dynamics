@@ -1,0 +1,10 @@
+run_dir,regime,family,structure,seed,status,final_val_loss
+results_sweep_osc/sweep_osc_lr/80cef9ad-3cb3e669,c010_n32,mlp,off,0,complete,0.837327241897583
+results_sweep_osc/sweep_osc_lr/7e287511-3cb3e669,c010_n32,mlp,off,0,complete,0.8234549760818481
+results_sweep_osc/sweep_osc_lr/d10e1a85-3cb3e669,c010_n32,mlp,off,0,complete,0.8140617609024048
+results_sweep_osc/sweep_osc_lr/e5575142-3cb3e669,c010_n32,mlp_k,on,0,complete,0.30832982063293457
+results_sweep_osc/sweep_osc_lr/862e81d0-3cb3e669,c010_n32,mlp_k,on,0,complete,0.3065114915370941
+results_sweep_osc/sweep_osc_lr/bd35c412-3cb3e669,c010_n32,mlp_k,on,0,complete,0.3009037375450134
+results_sweep_osc/sweep_osc_lr/5ffc47b9-3cb3e669,c010_n32,mlp_k,on,0,complete,0.30181217193603516
+results_sweep_osc/sweep_osc_lr/5c04da52-3cb3e669,c010_n32,mlp_k,on,0,complete,0.30186769366264343
+results_sweep_osc/sweep_osc_lr/14621d98-3cb3e669,c010_n32,mlp_k,on,0,complete,0.3013074994087219

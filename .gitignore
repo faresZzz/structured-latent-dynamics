@@ -108,3 +108,7 @@ RUNBOOK.md
 /_to_delete/
 .gstack/
 .hypothesis/
+
+# Fichiers qui portent les verdicts (audit du 30/11) : suivis malgré les règles *.csv / *.pt ci-dessus
+!/evidence/files/**
+/evidence/files/**/*.pt

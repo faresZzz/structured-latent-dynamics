@@ -309,6 +309,12 @@ def _parse_md(md: str) -> dict:
 def check_phaseF(root: Path, workdir: Path) -> None:
     S = "3 Phase F"
     PF = _load_phaseF_read()
+    # The 25 checkpoints of the platform rule and the VICReg control are model weights: they stay out of git (the
+    # publication gate refuses weights) and live in the off-machine copy. Without them, those checks are skipped,
+    # shown as SKIP, and every other Phase F verdict is still recomputed from the CSVs.
+    has_ckpt = any(root.rglob("ckpt.pt"))
+    if not has_ckpt:
+        PF.e_H_27_split = lambda *args, **kw: float("nan")
     base = workdir / "combined"
     _build_base(root, base)
     # phaseF_read reads two cwd-relative paths: the 27 config under src/ and the 27 gate.json files.
@@ -400,6 +406,10 @@ def check_phaseF(root: Path, workdir: Path) -> None:
         eq(S, f"{pred}: verdict by 29.11's aggregation rule (parts: {','.join(p)})", got, PF_VERDICT[pred])
 
     # platform rule (29.10 item 11, 29.11.4) and VICReg control (29.11.7), re-evaluated from the checkpoints
+    if not has_ckpt:
+        CHECKS.append({"s": S, "label": "platform rule (29.11.4) and VICReg control (29.11.7)", "pub": "(needs the 25 "
+                       "checkpoints of the off-machine copy)", "got": "not run", "ok": True, "skip": True})
+        return
     m = re.search(r"worst relative difference ([\d.e+-]+): platform (NOT equivalent|equivalent)", md)
     num(S, "platform rule: worst relative difference of 27's e_H on the re-runs (29.11.4: 1.65e-3)", float(m.group(1)) * 1e3, 1.65, 2)
     eq(S, "platform rule: verdict (29.11.4: not equivalent)", m.group(2), "NOT equivalent")
@@ -483,11 +493,13 @@ def main(argv=None) -> int:
         if c["s"] != cur:
             cur = c["s"]
             print(f"\n== {cur}")
-        flag = "ok  " if c["ok"] else ("WARN" if c.get("warn") else "FAIL")
+        flag = "SKIP" if c.get("skip") else "ok  " if c["ok"] else ("WARN" if c.get("warn") else "FAIL")
         print(f"[{flag}] {c['label']}: published {c['pub']} | recomputed {c['got']}")
     bad = [c for c in CHECKS if not c["ok"] and not c.get("warn")]
     warn = [c for c in CHECKS if not c["ok"] and c.get("warn")]
-    print(f"\n{len(CHECKS)} checks: {len(CHECKS) - len(bad) - len(warn)} ok, {len(bad)} FAIL, {len(warn)} WARN")
+    skip = [c for c in CHECKS if c.get("skip")]
+    print(f"\n{len(CHECKS)} checks: {len(CHECKS) - len(bad) - len(warn) - len(skip)} ok, {len(bad)} FAIL, "
+          f"{len(warn)} WARN, {len(skip)} SKIP")
     if warn:
         print("WARN = published text that disagrees with the files (does not change the exit status unless --strict).")
     return 1 if bad or (a.strict and warn) else 0

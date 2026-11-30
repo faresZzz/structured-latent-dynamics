@@ -1,0 +1,16 @@
+run_dir,regime,family,structure,seed,status,final_val_loss
+results_phaseF/phaseF_vicreg/e470c646-3cb3e669,c010_n32,mlp_k,on,0,complete,0.03201647102832794
+results_phaseF/phaseF_vicreg/7d674909-3cb3e669,c010_n32,mlp_k,on,1,complete,0.0008964946609921753
+results_phaseF/phaseF_vicreg/29b681e9-3cb3e669,c010_n32,mlp_k,on,2,complete,0.05317455530166626
+results_phaseF/phaseF_vicreg/f95e18b3-3cb3e669,c010_n32,mlp_k,on,3,complete,0.01851348765194416
+results_phaseF/phaseF_vicreg/01736cec-3cb3e669,c010_n32,mlp_k,on,4,complete,0.001187280984595418
+results_phaseF/phaseF_vicreg/d9617aba-3cb3e669,c010_n32,transformer_k,on,0,complete,0.024471579119563103
+results_phaseF/phaseF_vicreg/1a3db38d-3cb3e669,c010_n32,transformer_k,on,1,complete,0.03440342843532562
+results_phaseF/phaseF_vicreg/fb80d78b-3cb3e669,c010_n32,transformer_k,on,2,complete,0.04470299556851387
+results_phaseF/phaseF_vicreg/778e19e2-3cb3e669,c010_n32,transformer_k,on,3,complete,0.025079436600208282
+results_phaseF/phaseF_vicreg/a0c125b2-3cb3e669,c010_n32,transformer_k,on,4,complete,0.04435843229293823
+results_phaseF/phaseF_vicreg/5dac394b-3cb3e669,c010_n32,mlp,off,0,complete,0.001757604070007801
+results_phaseF/phaseF_vicreg/28e25873-3cb3e669,c010_n32,mlp,off,1,complete,0.0023027793504297733
+results_phaseF/phaseF_vicreg/1dd07d57-3cb3e669,c010_n32,mlp,off,2,complete,0.0020654306281358004
+results_phaseF/phaseF_vicreg/d7883ea0-3cb3e669,c010_n32,mlp,off,3,complete,0.0015425195451825857
+results_phaseF/phaseF_vicreg/c63ffd07-3cb3e669,c010_n32,mlp,off,4,complete,0.0022173780016601086
