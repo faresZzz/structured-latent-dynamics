@@ -224,8 +224,7 @@ first, then runs.
 
 The research questions, the experimental design and every decision recorded in the protocol
 are mine. AI coding assistants were used under my direction to help write and review parts of the
-code, the tests and the text. I take full responsibility for the scientific claims and all written
-content.
+code, the tests and the text.
 
 ## License
 
