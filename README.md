@@ -220,6 +220,12 @@ first, then runs.
 - Small scale by design: five seeds per cell, CPU only. "Indeterminate" means the five
   seeds do not decide, not that two arms are equal.
 
+## AI use statement
+
+AI coding assistants were used throughout this project: for much of the code and the tests, for
+independent reviews, and for drafting and checking text. I chose the questions, made the decisions recorded in the protocol,
+and take full responsibility for the scientific claims and all written content.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
