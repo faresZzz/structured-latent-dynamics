@@ -4,19 +4,23 @@ A pre-registered study of one question: does an explicit dynamical prior in the 
 predictor of a JEPA world model buy rollout stability? It runs in two campaigns.
 
 **Campaign 1 (July–August 2026)** measures the answer on the one system where a
-Koopman-style prior is exactly correct by construction, and the answer is no: the
-structured arm costs accuracy on two backbones, on every seed. The study then isolates
+Koopman-style prior is exactly correct by construction, and in this setting the answer
+is no: the structured arm costs accuracy on two backbones, on every seed. The study then isolates
 why, and an oracle experiment declared before its runs confirms the mechanism and bounds
 it.
 
 **Phase F (November 2026)** widens the question to *which structure suits which
 dynamics*. It puts the Koopman blocks against a Hamiltonian flow, with and without
 learned friction, on linear and nonlinear systems, conservative and damped. The
-question was raised by LeHami (Yalovetzky, Balestriero and LeCun, arXiv:2610.15267,
-October 2026), which asked campaign 1's opening question in parallel, with a
-Hamiltonian structure instead of Koopman blocks, and found the opposite sign at long
-horizons. Phase F tests that kind of structure, and the learned friction LeHami proposes
-as future work, in code written here; campaign 1 predates that paper.
+question came from LeHami (Yalovetzky, Balestriero and LeCun,
+[arXiv:2610.15267](https://arxiv.org/abs/2610.15267), October 2026). LeHami and campaign 1
+explore the same idea in parallel, a structured latent predictor for long rollouts, with
+different structures (a Hamiltonian flow there, Koopman blocks here) and different
+settings (pixels and a learned encoder there, true states here). LeHami reports its
+structured predictor as the most accurate of three at long horizons on most of its
+environments, where campaign 1 measured a cost. Phase F tests that kind of structure in
+code written here, together with a learned dissipation term, which LeHami leaves to
+future work (its Appendix C.4); campaign 1 predates that paper.
 
 This is original research, not a reproduction of a paper: the question, the design, the
 measurement contract and the diagnosis are the project. It is small by design: every
@@ -27,7 +31,8 @@ run fits on a laptop CPU.
 I wanted to do one piece of research end to end with the discipline I admire in good
 experimental work: freeze the thresholds before the runs, publish the negatives with
 the same weight as the positives, and leave an audit trail someone else could attack.
-Concurrent work reports a gain for exactly this kind of structured predictor. Instead
+Concurrent work (*Koopman Dreamer*, [arXiv:2607.19719](https://arxiv.org/abs/2607.19719))
+reports a gain for this kind of structured predictor. Instead
 of reproducing that result, I built the cleanest test of it I could: a system whose
 true generator lies inside the structured family, so that a negative answer would
 mean something.
@@ -95,18 +100,23 @@ that the learned-basis arm fails 5/5. It does not put the structured class ahead
 the unstructured one. The pre-registered reading: the coupling is a contributing
 mechanism; it is not sufficient to reverse the sign.
 
-**Phase F: no structure that has to be learned beats the free MLP at long horizons.**
+**Phase F: in these runs, no arm that has to learn its structure beat the free MLP at long horizons.**
 Four cells (oscillators and pendulum, each without and with damping), six arms, five
 seeds, free rollouts of three slow periods (300 to 350 steps). Of five predictions
 written before the runs, one is supported, one is contradicted and three are
 indeterminate (PF5 corrected from "contradicted" on 2026-11-30, PROTOCOL 29.13). The only arm that beats the free MLP anywhere is the Koopman arm handed
-the true basis, on the undamped oscillators. Among the structured arms, the ordering
-follows each structure's assumption: where the dynamics lose volume, the two arms that
+the true basis, on the undamped oscillators. Among the structured arms, a structure
+whose assumption is broken does clearly worse: where the dynamics lose volume, the two arms that
 cannot (a pure Hamiltonian flow, Koopman blocks of radius one) are the worst; learned
 friction repairs the Hamiltonian arm on every seed and recovers the true friction
-coefficient of the oscillators within 5 %; on the nonlinear pendulum, the Hamiltonian
-arms beat the Koopman arms on every seed. The free MLP does not contract at long
-horizons in any cell, where LeHami's Table 1 had led me to expect it would.
+coefficient of the oscillators to within about 5 % (0.095 to 0.104 against a true 0.1);
+on the nonlinear pendulum, the Hamiltonian arm that matches the physics (the plain step
+without damping, the friction version with it) beats both learned Koopman arms on every
+seed. The converse does not hold: on the undamped oscillators the arms whose assumption is
+exact are not the best structured ones. The
+free MLP does not contract at long horizons in any cell here. LeHami's Table 1 reports
+contraction for free predictors in its pixel setting; the two settings differ (no encoder
+here), so this is an observation still to be understood, not a disagreement.
 
 ## How the study is run
 
@@ -117,7 +127,7 @@ horizons in any cell, where LeHami's Table 1 had led me to expect it would.
 - Three conclusions withdrawn after measurement stay published, and an eligibility
   rule found defective after scoring was left standing and documented rather than
   repaired: a rule moved with the numbers in hand is not a rule.
-- 1 193 tests run beside the code, including mutation tests and a two-check rule:
+- 1 199 tests run beside the code, including mutation tests and a two-check rule:
   every mathematical object carries a positive and a negative test against an
   independent reference.
 - The figures of the primary factorial, the oracle root and Phase F trace back to a
@@ -135,6 +145,13 @@ correction is written with its source in [`PROTOCOL.md` §29.12](PROTOCOL.md):
 from least squares); "no confound" now carries the VICReg measurement; the protocol has 29 sections
 and 19 amendments; three conclusions were withdrawn, not two; only some figures carry a
 CSV; the test count is the one measured on 2026-11-27.
+
+Corrections of 2026-12-02 ([`PROTOCOL.md` §29.14](PROTOCOL.md)): the test count is now 1 199
+(five tests of the Phase F reading script added on 2026-11-30, one on the ±5 % budget band on 2026-12-02); FINDINGS' summary counted
+194 and 209 cells where the corrected roots give 201 and 216; the sentences about LeHami
+were reworded to say only what that paper states; and "each structure wins where its assumption
+holds" was replaced by what the per-seed numbers support (a broken assumption costs; on the damped
+pendulum only the friction version of the Hamiltonian arm beats both Koopman arms).
 
 ## Repository structure
 
@@ -170,7 +187,7 @@ PROTOCOL.
 ```bash
 uv venv && source .venv/bin/activate
 uv pip install -e ".[dev]"
-pytest -q                                     # 1 193 tests
+pytest -q                                     # 1 199 tests
 uv run --with jupyter jupyter lab notebooks/  # the course
 ```
 
@@ -181,8 +198,8 @@ fresh clone.
 
 ## Status
 
-Both campaigns are closed and published; that is what this repository documents. They
-leave the next questions open: what accounts for the part of the penalty the basis does
+The two campaigns documented here are finished; the project is not. They leave the next
+questions open: what accounts for the part of the penalty the basis does
 not explain, whether a jointly learned representation (the setting where concurrent
 work reports a gain) changes the picture, and whether the Hamiltonian arms' ordering
 survives a learned encoder. Any further cycle follows the same discipline: contract

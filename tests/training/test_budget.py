@@ -285,6 +285,16 @@ def test_out_of_reach_budget_raises():
         match_budget("mlp", D_Z, D_U, target_params=10)
 
 
+def test_budget_just_outside_five_percent_raises():
+    """The +/-5% band itself, not only "far out of reach": for `mlp_k` at d_z=4, d_u=1, r=2 the closest
+    model to 80 parameters has 85 (6.2% off), so 80 must be refused, while 100 is reachable within the band.
+    A tolerance widened by mistake (0.5 instead of 0.05) accepts 80 and fails this test."""
+    with pytest.raises(ValueError, match="6.2% off"):
+        match_budget("mlp_k", 4, 1, target_params=80, delta=0.05, r=2)
+    kwargs = match_budget("mlp_k", 4, 1, target_params=100, delta=0.05, r=2)
+    assert kwargs["width"] == 2
+
+
 # -- Travail 3 (PROTOCOL.md section 19.2): r=2 is already a declarable knob --
 #
 # Established, not implemented: `r` is one of `_STRUCTURED_KEYS =

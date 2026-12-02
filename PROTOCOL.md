@@ -5228,7 +5228,8 @@ VICReg account for the penalty, and on the MLP it does not separate from zero.
   drift; adding learned friction repairs the Hamiltonian arm on every seed of both damped
   cells, and the friction it learns is the true one on the oscillators. On the pendulum,
   where the Koopman class is only an approximation, the Hamiltonian arms beat both learned
-  Koopman arms on every seed.
+  Koopman arms on every seed. *(Corrected on 2026-12-02, see 29.14.5: true of `ham` and `ham-D` on
+  the undamped pendulum and of `ham-D` on the damped one, not of `ham` on the damped one.)*
 - **Against the free MLP, structure does not win once it has to be learned**: 29.11.1's table.
   The one win is the Koopman arm with the closed-form basis on the undamped oscillators.
 - **It does not establish** anything about images, learned encoders, planning, other model
@@ -5298,3 +5299,33 @@ No threshold, rule or prediction moves. Each point below corrects a sentence aga
 4. **Evidence in git.** The 236 verdict-bearing result files (`evidence/verdict_files.txt`) are under
    `evidence/files/`; the 208 that are not model weights are committed, the 28 `*.pt` live in an off-machine copy
    (needed only for the platform rule and the VICReg control). `results_*` roots stay ignored.
+
+### 29.14 Dated corrections from the reading of 2026-12-02 (dated 2026-12-02)
+
+No threshold, rule, prediction or verdict moves. `scripts/verify_verdicts.py --root .` returns 363 checks in agreement
+on this date.
+
+1. **Cell totals in FINDINGS' summary.** "194 cells and seven roots, 209 and eight with the oracle root" used the 164
+   corrected in 29.13.2. With 171 completed cells in the six earlier roots, the totals are 171 + 30 = 201, and
+   201 + 15 = 216.
+2. **Test count.** The suite collects 1 199 tests on 2026-12-02 (1 193 on 2026-11-27, plus the five tests of
+   `tests/test_phaseF_read.py` added on 2026-11-30, plus `test_budget_just_outside_five_percent_raises`, added on
+   2026-12-02 after an injected defect, the ±5 % tolerance widened to ±50 %, passed the whole suite).
+3. **Sentences about LeHami (README, FINDINGS §10).** Reworded against the paper's text (arXiv:2610.15267v2):
+   the paper reports its predictor as the most accurate of the three at long horizons, in position on four of the five
+   environments and in velocity on three, learned from pixels; it names strongly dissipative systems as a limitation
+   and leaves the learned dissipation matrix `D = L L^T` of its Appendix C.4 to future work. The earlier wording
+   ("found the opposite sign", "without testing it", "Table 1 had led me to expect") is replaced; README also states
+   that the free MLP's absence of contraction here and the contraction in the paper's Table 1 come from different
+   settings (no encoder here).
+4. **Friction recovered "within 5 %".** Printed as "to within about 5 % (0.095 to 0.104 against 0.1)", the range of
+   29.11.3.
+5. **29.11's ordering sentence (also FINDINGS §10, reading 2, and README).** "On the pendulum the Hamiltonian arms
+   beat both learned Koopman arms on every seed" holds on the undamped pendulum (`ham` and `ham-D`, 5/5 against each
+   Koopman arm) and for `ham-D` on the damped pendulum (5/5 against each). It does not hold for `ham` on the damped
+   pendulum: mean 4.132 against `koop-bounded` 1.168 (`ham` better on 0/5 seeds) and `koop-unit` 3.837 (1/5).
+   "Each wins where its assumption holds" is also too strong: on the undamped oscillators `koop-unit` (1.488) and
+   `ham` (1.357), whose assumption is exact, are the two weakest learned structured arms (`koop-bounded` 1.052,
+   `ham-D` 1.182), as PF1's verdict already says. The sentence that the numbers support is the one-sided one: a
+   structure whose assumption is broken does clearly worse. Source: `assets/figPF1_long_horizon.csv`.
+

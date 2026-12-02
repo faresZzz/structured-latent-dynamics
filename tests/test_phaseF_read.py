@@ -75,7 +75,10 @@ def collapse_any_seed(rows, arm, K):
 
 def check_collapse(fn):
     K = 346
-    mk = lambda xs: [{"arm": "off", f"distance_{K}": str(x)} for x in xs]
+
+    def mk(xs):
+        return [{"arm": "off", f"distance_{K}": str(x)} for x in xs]
+
     assert fn(mk([0.5, 0.6, 0.7, 0.8, 0.9]), "off", K).startswith("contracts")
     assert fn(mk([1.2, 1.3, 1.4, 1.5, 0.9]), "off", K).startswith("drifts")
     # mean below 0.9 but only 3 seeds below 1: neither
