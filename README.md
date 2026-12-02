@@ -222,9 +222,10 @@ first, then runs.
 
 ## AI use statement
 
-AI coding assistants were used throughout this project: for much of the code and the tests, for
-independent reviews, and for drafting and checking text. I chose the questions, made the decisions recorded in the protocol,
-and take full responsibility for the scientific claims and all written content.
+The research questions, the experimental design and every decision recorded in the protocol
+are mine. AI coding assistants were used under my direction to help write and review parts of the
+code, the tests and the text. I take full responsibility for the scientific claims and all written
+content.
 
 ## License
 
